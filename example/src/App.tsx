@@ -370,46 +370,6 @@ function App() {
           </label>
         </section>
 
-        <section className="rounded-xl border border-border bg-background p-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              className="px-3 py-1.5 text-sm rounded border border-border bg-background"
-              onClick={downloadAsciiDoc}
-            >
-              Download .adoc
-            </button>
-            <button
-              type="button"
-              className="px-3 py-1.5 text-sm rounded border border-border bg-background disabled:opacity-50"
-              onClick={() => exportViaAsciidoctor('html')}
-              disabled={isExporting !== null || !exportCapabilities.html}
-            >
-              {isExporting === 'html' ? 'Exporting HTML...' : 'Export HTML'}
-            </button>
-            <button
-              type="button"
-              className="px-3 py-1.5 text-sm rounded border border-border bg-background disabled:opacity-50"
-              onClick={() => exportViaAsciidoctor('pdf')}
-              disabled={isExporting !== null || !exportCapabilities.pdf}
-            >
-              {isExporting === 'pdf' ? 'Exporting PDF...' : 'Export PDF'}
-            </button>
-            <button
-              type="button"
-              className="px-3 py-1.5 text-sm rounded border border-border bg-background disabled:opacity-50"
-              onClick={() => exportViaAsciidoctor('epub')}
-              disabled={isExporting !== null || !exportCapabilities.epub}
-            >
-              {isExporting === 'epub' ? 'Exporting EPUB...' : 'Export EPUB'}
-            </button>
-          </div>
-          <div className="mt-2 text-xs text-slate-500">
-            {`HTML:${exportCapabilities.html ? 'ready' : 'unavailable'} / PDF:${exportCapabilities.pdf ? 'ready' : 'unavailable'} / EPUB:${exportCapabilities.epub ? 'ready' : 'unavailable'}`}
-          </div>
-          <div className="text-xs text-slate-500">{exportStatus}</div>
-        </section>
-
         <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-h-[560px] rounded-xl border border-border bg-background overflow-visible">
             <AsdocEditor

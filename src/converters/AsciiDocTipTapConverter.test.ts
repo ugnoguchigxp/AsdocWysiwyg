@@ -142,7 +142,7 @@ endif::backend-html5[]
     });
   });
 
-  it('parses image macro and block attributes', async () => {
+  it('parses image macro and block attributes with image macro precedence', async () => {
     const input = `[width=50%,align=left]
 image::https://example.com/a.png[Preview,width=100%]
 `;
@@ -153,8 +153,26 @@ image::https://example.com/a.png[Preview,width=100%]
       attrs: {
         src: 'https://example.com/a.png',
         alt: 'Preview',
-        width: '50%',
+        width: '100%',
         align: 'left',
+      },
+    });
+  });
+
+  it('keeps float from image macro when both block attrs and image macro define layout', async () => {
+    const input = `[width=55%,align=left]
+image::https://example.com/a.png[Preview,width=100%,float=right]
+`;
+
+    const json = await AsciiDocTipTapConverter.asciidocToTipTapJson(input);
+    expect(json.content?.[0]).toMatchObject({
+      type: 'image',
+      attrs: {
+        src: 'https://example.com/a.png',
+        alt: 'Preview',
+        width: '100%',
+        align: 'left',
+        float: 'right',
       },
     });
   });

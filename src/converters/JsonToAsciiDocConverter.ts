@@ -188,7 +188,7 @@ export class JsonToAsciiDocConverter {
       attributes.push(`float=${float}`);
     }
 
-    return `image::${src}[${attributes.join(',')}]`;
+    return `image::${src}[${attributes.join(',')}]\n\n`;
   }
 
   private static processText(node: JSONContent): string {

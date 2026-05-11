@@ -145,6 +145,20 @@ describe('JsonToAsciiDocConverter', () => {
     expect(out).toContain('image::/a.png[alt,width=100%,align=left,float=right]');
   });
 
+  it('separates adjacent image blocks from following blocks with blank lines', () => {
+    const json: JSONContent = {
+      type: 'doc',
+      content: [
+        { type: 'image', attrs: { src: '/first.png', alt: 'first' } },
+        { type: 'image', attrs: { src: '/second.png', alt: 'second' } },
+        { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Next' }] },
+      ],
+    };
+
+    const out = JsonToAsciiDocConverter.convertToAsciiDoc(json);
+    expect(out).toContain('image::/first.png[first]\n\nimage::/second.png[second]\n\n=== Next');
+  });
+
   it('converts admonition and raw block', () => {
     const json: JSONContent = {
       type: 'doc',

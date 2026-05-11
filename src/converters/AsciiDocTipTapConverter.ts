@@ -994,8 +994,8 @@ export class AsciiDocTipTapConverter {
           content.push({
             type: 'image',
             attrs: {
-              ...image,
               ...extraAttrs,
+              ...image,
             },
           });
           index += 2;

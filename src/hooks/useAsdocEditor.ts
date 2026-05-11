@@ -156,7 +156,7 @@ export const useAsdocEditor = ({
     ...(enableImage
       ? [
           ImageExtension.configure({
-            inline: true,
+            inline: false,
             allowBase64: false,
             HTMLAttributes: {
               class: 'max-w-full h-auto rounded-lg shadow-sm border border-border my-2',
