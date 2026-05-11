@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@import "../../src/index.css";
+/* In a real project using npm, you would use:
+ * @import "markdown-wysiwyg-editor/style.css"; 
+ */
+
+/* Scan package source for Tailwind classes */
+@source "./**/*.{ts,tsx}";
+@source "../../src/**/*.{ts,tsx}";
+
+/* Import package theme (provides shadcn variables) */
+@import "../../src/theme.css";
+/* In a real project using npm, you would use: 
+ * @import "markdown-wysiwyg-editor/theme.css"; 
+ */
+
+@theme {
+    /* Example-specific overrides or additions can go here */
+    --color-slate-50: #f8fafc;
+    --color-slate-100: #f1f5f9;
+    --color-slate-200: #e2e8f0;
+    --color-slate-300: #cbd5e1;
+    --color-slate-400: #94a3b8;
+    --color-slate-500: #64748b;
+    --color-slate-600: #475569;
+    --color-slate-700: #334155;
+    --color-slate-800: #1e293b;
+    --color-slate-900: #0f172a;
+}
+
+body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+}

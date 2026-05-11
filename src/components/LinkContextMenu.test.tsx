@@ -1,0 +1,119 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import React from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { LinkContextMenu } from '../../src/components/LinkContextMenu';
+import { I18N_KEYS } from '../../src/types/index';
+
+describe('LinkContextMenu', () => {
+  it('returns null when not visible', () => {
+    const { container } = render(
+      <LinkContextMenu
+        visible={false}
+        position={{ x: 10, y: 20 }}
+        linkData={{ href: 'https://example.com', text: 'Example' }}
+        onClose={() => {}}
+        onOpenLink={() => {}}
+        onEditLink={() => {}}
+      />,
+    );
+
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('opens link and closes', () => {
+    const onClose = vi.fn();
+    const onOpenLink = vi.fn();
+    const onEditLink = vi.fn();
+
+    render(
+      <LinkContextMenu
+        visible={true}
+        position={{ x: 10, y: 20 }}
+        linkData={{ href: 'https://example.com', text: 'Example' }}
+        onClose={onClose}
+        onOpenLink={onOpenLink}
+        onEditLink={onEditLink}
+      />,
+    );
+
+    const openButton = screen.getAllByRole('button')[0];
+    fireEvent.click(openButton);
+    expect(onOpenLink).toHaveBeenCalledWith('https://example.com');
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('edits link via modal and closes', () => {
+    const onClose = vi.fn();
+    const onOpenLink = vi.fn();
+    const onEditLink = vi.fn();
+
+    render(
+      <LinkContextMenu
+        visible={true}
+        position={{ x: 10, y: 20 }}
+        linkData={{ href: 'https://example.com', text: 'Example' }}
+        onClose={onClose}
+        onOpenLink={onOpenLink}
+        onEditLink={onEditLink}
+      />,
+    );
+
+    const editButton = screen.getAllByRole('button')[1];
+    fireEvent.click(editButton);
+
+    expect(screen.getByLabelText(I18N_KEYS.link.linkText)).toBeTruthy();
+    expect(screen.getByLabelText(I18N_KEYS.link.url)).toBeTruthy();
+  });
+
+  it('closes on outside click and escape key', () => {
+    const onClose = vi.fn();
+
+    render(
+      <LinkContextMenu
+        visible={true}
+        position={{ x: 10, y: 20 }}
+        linkData={{ href: 'https://example.com', text: 'Example' }}
+        onClose={onClose}
+        onOpenLink={() => {}}
+        onEditLink={() => {}}
+      />,
+    );
+
+    fireEvent.mouseDown(document.body);
+    expect(onClose).toHaveBeenCalled();
+
+    onClose.mockClear();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('blocks invalid URL in edit modal', () => {
+    const onClose = vi.fn();
+    const onEditLink = vi.fn();
+
+    render(
+      <LinkContextMenu
+        visible={true}
+        position={{ x: 10, y: 20 }}
+        linkData={{ href: 'https://example.com', text: 'Example' }}
+        onClose={onClose}
+        onOpenLink={() => {}}
+        onEditLink={onEditLink}
+      />,
+    );
+
+    const editButton = screen.getAllByRole('button')[1];
+    fireEvent.click(editButton);
+
+    const urlInput = screen.getByLabelText(I18N_KEYS.link.url);
+    fireEvent.change(urlInput, { target: { value: 'javascript:alert(1)' } });
+
+    const updateButton = screen.getByRole('button', { name: I18N_KEYS.update });
+    expect(updateButton).toBeDisabled();
+    fireEvent.click(updateButton);
+
+    expect(onEditLink).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});
