@@ -242,4 +242,78 @@ describe('useAsdocInsertion', () => {
     expect(editor.commands.setTextSelection).toHaveBeenCalled();
     expect(editor.commands.focus).toHaveBeenCalled();
   });
+
+  it('toggles italic for "**"', async () => {
+    const { editor, chain } = buildEditor('');
+    const { result } = renderHook(() => useAsdocInsertion({ editor, setIsUpdating: vi.fn() }));
+    await act(async () => {
+      await result.current.handleInsertAsciiDoc('**');
+    });
+    expect(chain.toggleItalic).toHaveBeenCalled();
+  });
+
+  it('toggles strike for "~~~~"', async () => {
+    const { editor, chain } = buildEditor('');
+    const { result } = renderHook(() => useAsdocInsertion({ editor, setIsUpdating: vi.fn() }));
+    await act(async () => {
+      await result.current.handleInsertAsciiDoc('~~~~');
+    });
+    expect(chain.toggleStrike).toHaveBeenCalled();
+  });
+
+  it('toggles ordered list for ". "', async () => {
+    const { editor, chain } = buildEditor('');
+    const { result } = renderHook(() => useAsdocInsertion({ editor, setIsUpdating: vi.fn() }));
+    await act(async () => {
+      await result.current.handleInsertAsciiDoc('. ');
+    });
+    expect(chain.toggleOrderedList).toHaveBeenCalled();
+  });
+
+  it('toggles blockquote for "____\n\n____"', async () => {
+    const { editor, chain } = buildEditor('');
+    const { result } = renderHook(() => useAsdocInsertion({ editor, setIsUpdating: vi.fn() }));
+    await act(async () => {
+      await result.current.handleInsertAsciiDoc('____\n\n____');
+    });
+    expect(chain.toggleBlockquote).toHaveBeenCalled();
+  });
+
+  it('toggles code block for "[source]\n----\n\n----"', async () => {
+    const { editor, chain } = buildEditor('');
+    const { result } = renderHook(() => useAsdocInsertion({ editor, setIsUpdating: vi.fn() }));
+    await act(async () => {
+      await result.current.handleInsertAsciiDoc('[source]\n----\n\n----');
+    });
+    expect(chain.toggleCodeBlock).toHaveBeenCalled();
+  });
+
+  it('handles error in handleInsertAsciiDoc', async () => {
+    const { AsciiDocTipTapConverter } = await import(
+      '../../src/converters/AsciiDocTipTapConverter'
+    );
+    const { editor } = buildEditor('');
+    vi.mocked(AsciiDocTipTapConverter.asciidocToTipTapJson).mockRejectedValue(
+      new Error('Test error'),
+    );
+    const { result } = renderHook(() => useAsdocInsertion({ editor, setIsUpdating: vi.fn() }));
+
+    await act(async () => {
+      await result.current.handleInsertAsciiDoc('* formatted');
+    });
+
+    expect(editor.commands.insertContent).toHaveBeenCalled();
+    expect(editor.commands.focus).toHaveBeenCalled();
+  });
+
+  it('inserts multi-line plain text correctly', async () => {
+    const { editor, chain } = buildEditor('');
+    const { result } = renderHook(() => useAsdocInsertion({ editor, setIsUpdating: vi.fn() }));
+
+    await act(async () => {
+      await result.current.handleInsertAsciiDoc('line1\nline2');
+    });
+
+    expect(chain.insertContentAt).toHaveBeenCalledWith(expect.anything(), 'line1\nline2');
+  });
 });

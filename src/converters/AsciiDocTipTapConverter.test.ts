@@ -176,4 +176,80 @@ image::https://example.com/a.png[Preview,width=100%,float=right]
       },
     });
   });
+
+  it('parses multi-line paragraphs', async () => {
+    const input = `This is a
+multi-line
+paragraph.
+
+This is another.`;
+    const json = await AsciiDocTipTapConverter.asciidocToTipTapJson(input);
+    expect(json.content).toHaveLength(2);
+    expect(json.content?.[0]).toMatchObject({
+      type: 'paragraph',
+    });
+    expect(json.content?.[0].content?.[0].text).toBe('This is a multi-line paragraph.');
+    expect(json.content?.[1]).toMatchObject({
+      type: 'paragraph',
+    });
+    expect(json.content?.[1].content?.[0].text).toBe('This is another.');
+  });
+
+  it('evaluates complex ifdef expressions', async () => {
+    const input = `ifdef::attr1+attr2[Both attr1 and attr2 exist.]
+ifdef::attr1,attr3[Either attr1 or attr3 exists.]
+ifdef::attr4[Only if attr4 exists.]`;
+
+    const json = await AsciiDocTipTapConverter.asciidocToTipTapJson(input, {
+      attributes: { attr1: true, attr2: 'yes' },
+    });
+
+    expect(json.content).toHaveLength(1);
+    expect(json.content?.[0].content?.[0].text).toBe(
+      'Both attr1 and attr2 exist. Either attr1 or attr3 exists.',
+    );
+  });
+
+  it('evaluates ifeval expressions', async () => {
+    const input = `ifeval::["{val}" == "test"]
+Value is test.
+endif::[]
+
+ifeval::[{num} >= 10]
+Number is 10 or more.
+endif::[]`;
+
+    const json = await AsciiDocTipTapConverter.asciidocToTipTapJson(input, {
+      attributes: { val: 'test', num: 15 },
+    });
+
+    expect(json.content).toHaveLength(2);
+    expect(json.content?.[0].content?.[0].text).toBe('Value is test.');
+    expect(json.content?.[1].content?.[0].text).toBe('Number is 10 or more.');
+  });
+
+  it('handles nested lists', async () => {
+    const input = `* Level 1
+** Level 2
+* Level 1 again`;
+
+    const json = await AsciiDocTipTapConverter.asciidocToTipTapJson(input);
+    expect(json.content?.[0].type).toBe('bulletList');
+    const items = json.content?.[0].content;
+    expect(items).toHaveLength(2);
+    expect(items?.[0].content).toHaveLength(2); // paragraph + nested list
+    expect(items?.[0].content?.[1].type).toBe('bulletList');
+  });
+
+  it('handles attribute substitution', async () => {
+    const input = `:myattr: Antigravity
+Hello {myattr}!
+
+Hello {unknown}!`;
+
+    const json = await AsciiDocTipTapConverter.asciidocToTipTapJson(input);
+    expect(json.content).toHaveLength(2);
+    expect(json.content?.[0].content?.[0].text).toBe('Hello Antigravity!');
+    expect(json.content?.[1].content?.[0].text).toBe('Hello {unknown}!');
+  });
 });

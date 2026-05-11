@@ -69,4 +69,76 @@ describe('ImageExtension', () => {
     expect(String(attrs.style)).toContain('margin-left: auto');
     expect(String(attrs.style)).toContain('max-width: 150px');
   });
+
+  it('renders correctly with float left', () => {
+    const extension = ImageExtension as unknown as ExtensionConfig;
+    const renderHTML = extension.config.renderHTML;
+
+    const [, attrs] = renderHTML.call(
+      { options: { HTMLAttributes: {} } },
+      {
+        HTMLAttributes: {},
+        node: { attrs: { float: 'left', width: '200px' } },
+      },
+    );
+
+    expect(String(attrs.style)).toContain('float: left');
+    expect(String(attrs.style)).toContain('margin-right: 1.5rem');
+    expect(String(attrs.style)).toContain('width: 200px');
+    expect(String(attrs.style)).not.toContain('display: block');
+  });
+
+  it('renders correctly with float right', () => {
+    const extension = ImageExtension as unknown as ExtensionConfig;
+    const renderHTML = extension.config.renderHTML;
+
+    const [, attrs] = renderHTML.call(
+      { options: { HTMLAttributes: {} } },
+      {
+        HTMLAttributes: {},
+        node: { attrs: { float: 'right' } },
+      },
+    );
+
+    expect(String(attrs.style)).toContain('float: right');
+    expect(String(attrs.style)).toContain('margin-left: 1.5rem');
+    expect(String(attrs.style)).toContain('width: auto');
+  });
+
+  it('renders correctly with center alignment', () => {
+    const extension = ImageExtension as unknown as ExtensionConfig;
+    const renderHTML = extension.config.renderHTML;
+
+    const [, attrs] = renderHTML.call(
+      { options: { HTMLAttributes: {} } },
+      {
+        HTMLAttributes: {},
+        node: { attrs: { align: 'center', float: 'none' } },
+      },
+    );
+
+    expect(String(attrs.style)).toContain('margin-left: auto');
+    expect(String(attrs.style)).toContain('margin-right: auto');
+  });
+
+  it('parses center alignment and none float', () => {
+    const extension = ImageExtension as unknown as ExtensionConfig;
+    const attributes = extension.config.addAttributes.call({
+      parent: () => ({}),
+    });
+
+    const align = attributes.align as {
+      parseHTML: (element: HTMLElement) => string;
+    };
+    const float = attributes.float as {
+      parseHTML: (element: HTMLElement) => string;
+    };
+
+    const centered = document.createElement('img');
+    centered.setAttribute('style', 'margin-left: auto; margin-right: auto;');
+    expect(align.parseHTML(centered)).toBe('center');
+
+    const noFloat = document.createElement('img');
+    expect(float.parseHTML(noFloat)).toBe('none');
+  });
 });

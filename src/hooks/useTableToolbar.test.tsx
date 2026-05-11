@@ -196,4 +196,59 @@ describe('useTableToolbar', () => {
     expect(result.current.visible).toBe(false);
     document.body.removeChild(outsideElement);
   });
+
+  it('updates position on scroll', () => {
+    const { result } = renderHook(() => useTableToolbar(mockEditor as unknown as Editor));
+
+    act(() => {
+      result.current.showToolbar(mockTableElement);
+    });
+
+    mockTableElement.getBoundingClientRect = vi.fn(() => new DOMRect(100, 150, 50, 50));
+
+    act(() => {
+      window.dispatchEvent(new Event('scroll'));
+    });
+
+    expect(result.current.position.y).toBe(150);
+  });
+
+  it('updates position on resize', () => {
+    const { result } = renderHook(() => useTableToolbar(mockEditor as unknown as Editor));
+
+    act(() => {
+      result.current.showToolbar(mockTableElement);
+    });
+
+    mockTableElement.getBoundingClientRect = vi.fn(() => new DOMRect(200, 300, 50, 50));
+
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+
+    expect(result.current.position.x).toBe(200);
+    expect(result.current.position.y).toBe(300);
+  });
+
+  it('does not hide toolbar when clicking inside toolbar', () => {
+    const { result } = renderHook(() => useTableToolbar(mockEditor as unknown as Editor));
+
+    act(() => {
+      result.current.showToolbar(mockTableElement);
+    });
+
+    const toolbarElement = document.createElement('div');
+    toolbarElement.className = 'table-toolbar';
+    document.body.appendChild(toolbarElement);
+
+    const clickEvent = new MouseEvent('click', { bubbles: true });
+    Object.defineProperty(clickEvent, 'target', { value: toolbarElement });
+
+    act(() => {
+      document.dispatchEvent(clickEvent);
+    });
+
+    expect(result.current.visible).toBe(true);
+    document.body.removeChild(toolbarElement);
+  });
 });

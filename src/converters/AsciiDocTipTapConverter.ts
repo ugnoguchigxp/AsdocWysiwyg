@@ -602,7 +602,7 @@ const preprocessAsciiDoc = async (
       : frames[frames.length - 1].parentActive && frames[frames.length - 1].passes;
 
   const appendText = (text: string) => {
-    if (!text) return;
+    if (text === undefined || text === null) return;
     const expanded = text.replace(/\r\n/g, '\n').split('\n');
     out.push(...expanded);
   };
@@ -732,8 +732,7 @@ const preprocessAsciiDoc = async (
       }
       continue;
     }
-
-    appendText(line);
+    appendText(substituteAttributes(line, attributes));
   }
 
   return out.join('\n');
