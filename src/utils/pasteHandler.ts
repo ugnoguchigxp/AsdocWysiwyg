@@ -1,22 +1,11 @@
-import { MarkdownTipTapConverter } from '../converters/MarkdownTipTapConverter';
+import { AsciiDocTipTapConverter } from '../converters/AsciiDocTipTapConverter';
+import type { AsciiDocToTipTapOptions } from '../types/asciidoc';
 import type { ExtendedEditor } from '../types/editor';
 import type { ILogger } from './logger';
 
 type SetProcessing = (processing: boolean) => void;
 
 type SetProgress = (progress: { processed: number; total: number }) => void;
-
-interface HandleMarkdownPasteParams {
-  editor: ExtendedEditor;
-  plainText: string;
-  logger: ILogger;
-  setIsProcessing: SetProcessing;
-  setProcessingProgress: SetProgress;
-  largeTextThreshold: number;
-  markdownToTipTapOptions?: {
-    publicImagePathPrefix?: string;
-  };
-}
 
 const insertPlainText = (editor: ExtendedEditor, text: string) => {
   const lines = text.split('\n');
@@ -27,23 +16,31 @@ const insertPlainText = (editor: ExtendedEditor, text: string) => {
   editor.commands.insertContent(content);
 };
 
-export const handleMarkdownPaste = async ({
+interface HandleAsciiDocPasteParams {
+  editor: ExtendedEditor;
+  plainText: string;
+  logger: ILogger;
+  setIsProcessing: SetProcessing;
+  setProcessingProgress: SetProgress;
+  largeTextThreshold: number;
+  converterOptions?: AsciiDocToTipTapOptions;
+}
+
+export const handleAsciiDocPaste = async ({
   editor,
   plainText,
   logger,
   setIsProcessing,
   setProcessingProgress,
   largeTextThreshold,
-  markdownToTipTapOptions,
-}: HandleMarkdownPasteParams): Promise<void> => {
-  // STEP 1: Immediately insert plain text (for better user experience)
+  converterOptions,
+}: HandleAsciiDocPasteParams): Promise<void> => {
   editor.commands.deleteSelection();
   const startPos = editor.state.selection.from;
 
   insertPlainText(editor, plainText);
   const endPos = editor.state.selection.from;
 
-  // STEP 2: Large text check
   if (plainText.length >= largeTextThreshold) {
     logger.info('📋 Large text detected - keeping as plain text to prevent performance issues');
     return;
@@ -54,30 +51,25 @@ export const handleMarkdownPaste = async ({
   setProcessingProgress({ processed: 0, total: plainText.split('\n').length });
 
   try {
-    // Delete last inserted plain text (safe range)
-    // Ensure we don't try to delete if nothing was inserted or unexpected state
-    // We use startPos and endPos derived from actual insertion
     if (endPos > startPos) {
       editor.commands.deleteRange({ from: startPos, to: endPos });
       editor.commands.setTextSelection(startPos);
 
-      // Execute true sequential rendering process
-      await MarkdownTipTapConverter.processMarkdownInSmallChunksWithRender(
-        plainText,
-        editor,
-        (processed, total) => {
-          setProcessingProgress({ processed, total });
-        },
-        markdownToTipTapOptions,
-      );
+      const json = await AsciiDocTipTapConverter.asciidocToTipTapJson(plainText, converterOptions);
+      if (json.content && json.content.length > 0) {
+        editor.commands.insertContent(json.content);
+        setProcessingProgress({
+          processed: plainText.split('\n').length,
+          total: plainText.split('\n').length,
+        });
+      } else {
+        insertPlainText(editor, plainText);
+      }
     } else {
       logger.warn('⚠️ Nothing inserted or invalid range detected');
     }
   } catch (error) {
-    logger.warn('⚠️ Sequential rendering failed, keeping plain text:', error);
-    // Restore plain text at the original insertion position
-    // We assume startPos is still valid as we just deleted from it?
-    // If deleteRange succeeded, cursor is at startPos.
+    logger.warn('⚠️ AsciiDoc paste conversion failed, keeping plain text:', error);
     editor.commands.setTextSelection(startPos);
     insertPlainText(editor, plainText);
   } finally {

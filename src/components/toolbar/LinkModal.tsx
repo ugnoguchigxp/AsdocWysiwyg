@@ -6,7 +6,7 @@ import { I18N_KEYS } from '../../types/index';
 interface LinkModalProps {
   isOpen: boolean;
   selectedText: string;
-  onInsertMarkdown: (markdown: string) => void;
+  onInsertAsciiDoc: (asciidoc: string) => void;
   onClose: () => void;
   t: Translator;
 }
@@ -14,7 +14,7 @@ interface LinkModalProps {
 export const LinkModal: React.FC<LinkModalProps> = ({
   isOpen,
   selectedText,
-  onInsertMarkdown,
+  onInsertAsciiDoc,
   onClose,
   t,
 }) => {
@@ -34,8 +34,9 @@ export const LinkModal: React.FC<LinkModalProps> = ({
 
   const handleSubmit = () => {
     if (linkUrl.trim()) {
-      const linkMarkdown = `[${linkText}](${linkUrl})`;
-      onInsertMarkdown(linkMarkdown);
+      const label = linkText.trim() || linkUrl.trim();
+      const linkAsciiDoc = `link:${linkUrl.trim()}[${label}]`;
+      onInsertAsciiDoc(linkAsciiDoc);
     }
     onClose();
   };

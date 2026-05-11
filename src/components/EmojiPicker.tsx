@@ -106,7 +106,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
       <div
         className="mw-emoji-categories"
         role="tablist"
-        aria-label={t('markdown_editor.emoji.categories_label', 'Emoji categories')}
+        aria-label={t('asciidoc_editor.emoji.categories_label', 'Emoji categories')}
       >
         {EMOJI_CATEGORY_GROUPS.map((group) => (
           <button

@@ -4,15 +4,15 @@ import type { EmojiCategory, IEmoji, IEmojiCategoryMeta } from '../types';
  * Emoji categories with display metadata
  */
 export const EMOJI_CATEGORIES: IEmojiCategoryMeta[] = [
-  { id: 'smileys', icon: '😀', i18nKey: 'markdown_editor.emoji.categories.smileys' },
-  { id: 'people', icon: '👋', i18nKey: 'markdown_editor.emoji.categories.people' },
-  { id: 'animals', icon: '🐶', i18nKey: 'markdown_editor.emoji.categories.animals' },
-  { id: 'food', icon: '🍔', i18nKey: 'markdown_editor.emoji.categories.food' },
-  { id: 'activities', icon: '⚽', i18nKey: 'markdown_editor.emoji.categories.activities' },
-  { id: 'travel', icon: '✈️', i18nKey: 'markdown_editor.emoji.categories.travel' },
-  { id: 'objects', icon: '💡', i18nKey: 'markdown_editor.emoji.categories.objects' },
-  { id: 'symbols', icon: '🔣', i18nKey: 'markdown_editor.emoji.categories.symbols' },
-  { id: 'flags', icon: '🚩', i18nKey: 'markdown_editor.emoji.categories.flags' },
+  { id: 'smileys', icon: '😀', i18nKey: 'asciidoc_editor.emoji.categories.smileys' },
+  { id: 'people', icon: '👋', i18nKey: 'asciidoc_editor.emoji.categories.people' },
+  { id: 'animals', icon: '🐶', i18nKey: 'asciidoc_editor.emoji.categories.animals' },
+  { id: 'food', icon: '🍔', i18nKey: 'asciidoc_editor.emoji.categories.food' },
+  { id: 'activities', icon: '⚽', i18nKey: 'asciidoc_editor.emoji.categories.activities' },
+  { id: 'travel', icon: '✈️', i18nKey: 'asciidoc_editor.emoji.categories.travel' },
+  { id: 'objects', icon: '💡', i18nKey: 'asciidoc_editor.emoji.categories.objects' },
+  { id: 'symbols', icon: '🔣', i18nKey: 'asciidoc_editor.emoji.categories.symbols' },
+  { id: 'flags', icon: '🚩', i18nKey: 'asciidoc_editor.emoji.categories.flags' },
 ];
 
 /**

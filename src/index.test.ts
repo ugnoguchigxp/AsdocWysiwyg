@@ -3,9 +3,9 @@ import * as entry from './index';
 
 describe('index exports', () => {
   it('exposes core components and utilities', () => {
-    expect(entry.MarkdownEditor).toBeDefined();
-    expect(entry.MarkdownToolbar).toBeDefined();
-    expect(entry.MarkdownSyntaxStatus).toBeDefined();
+    expect(entry.AsdocEditor).toBeDefined();
+    expect(entry.AsdocToolbar).toBeDefined();
+    expect(entry.AsdocSyntaxStatus).toBeDefined();
     expect(entry.createLogger).toBeDefined();
     expect(entry.SelectionUtils).toBeDefined();
   });

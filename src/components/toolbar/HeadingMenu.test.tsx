@@ -9,7 +9,7 @@ describe('HeadingMenu', () => {
     disabled: false,
     onToggle: vi.fn(),
     onClose: vi.fn(),
-    onInsertMarkdown: vi.fn(),
+    onInsertAsciiDoc: vi.fn(),
     t: (key: string) => key,
   };
 
@@ -38,13 +38,13 @@ describe('HeadingMenu', () => {
     expect(screen.getByText(`${I18N_KEYS.heading}5`)).toBeTruthy();
   });
 
-  it('calls onInsertMarkdown with correct markdown when heading is clicked', () => {
+  it('calls onInsertAsciiDoc with correct AsciiDoc when heading is clicked', () => {
     render(<HeadingMenu {...defaultProps} isOpen />);
 
     const h2Button = screen.getByText(`${I18N_KEYS.heading}2`);
     fireEvent.click(h2Button);
 
-    expect(defaultProps.onInsertMarkdown).toHaveBeenCalledWith('## ');
+    expect(defaultProps.onInsertAsciiDoc).toHaveBeenCalledWith('=== ');
     expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
   });
 

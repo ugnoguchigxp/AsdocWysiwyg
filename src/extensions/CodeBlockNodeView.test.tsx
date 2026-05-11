@@ -29,17 +29,6 @@ vi.mock('../../src/utils/logger', () => ({
   }),
 }));
 
-vi.mock('../../src/extensions/mermaidRegistry', () => ({
-  getMermaidLib: () => null,
-  getMermaidLibVersion: () => 0,
-  setMermaidLib: vi.fn(),
-  subscribeMermaidLib: () => vi.fn(),
-}));
-
-vi.mock('../../src/utils/security', () => ({
-  sanitizeSvg: (svg: string) => svg,
-}));
-
 describe('CodeBlockNodeView', () => {
   beforeEach(() => {
     vi.clearAllMocks();

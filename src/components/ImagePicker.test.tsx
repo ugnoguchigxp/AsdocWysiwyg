@@ -5,12 +5,12 @@ import { ImagePicker } from '../../src/components/ImagePicker';
 import { I18N_KEYS } from '../../src/types/index';
 
 describe('ImagePicker', () => {
-  it('inserts markdown image tag', () => {
-    const onInsertMarkdown = vi.fn();
+  it('inserts asciidoc image macro', () => {
+    const onInsertAsciiDoc = vi.fn();
     const onClose = vi.fn();
     const t = (key: string) => key;
 
-    render(<ImagePicker onInsertMarkdown={onInsertMarkdown} onClose={onClose} t={t} />);
+    render(<ImagePicker onInsertAsciiDoc={onInsertAsciiDoc} onClose={onClose} t={t} />);
 
     const urlInput = screen.getByLabelText(I18N_KEYS.image.urlLabel) as HTMLInputElement;
     fireEvent.change(urlInput, { target: { value: 'https://example.com/a.png' } });
@@ -21,38 +21,38 @@ describe('ImagePicker', () => {
     const insertBtn = screen.getByRole('button', { name: I18N_KEYS.image.insert });
     fireEvent.click(insertBtn);
 
-    expect(onInsertMarkdown).toHaveBeenCalledWith('![alt](https://example.com/a.png)');
+    expect(onInsertAsciiDoc).toHaveBeenCalledWith('image::https://example.com/a.png[alt]');
     expect(onClose).toHaveBeenCalled();
   });
 
   it('closes on outside click', () => {
-    const onInsertMarkdown = vi.fn();
+    const onInsertAsciiDoc = vi.fn();
     const onClose = vi.fn();
     const t = (key: string) => key;
 
-    render(<ImagePicker onInsertMarkdown={onInsertMarkdown} onClose={onClose} t={t} />);
+    render(<ImagePicker onInsertAsciiDoc={onInsertAsciiDoc} onClose={onClose} t={t} />);
 
     fireEvent.mouseDown(document.body);
     expect(onClose).toHaveBeenCalled();
   });
 
   it('closes on Escape key', () => {
-    const onInsertMarkdown = vi.fn();
+    const onInsertAsciiDoc = vi.fn();
     const onClose = vi.fn();
     const t = (key: string) => key;
 
-    render(<ImagePicker onInsertMarkdown={onInsertMarkdown} onClose={onClose} t={t} />);
+    render(<ImagePicker onInsertAsciiDoc={onInsertAsciiDoc} onClose={onClose} t={t} />);
 
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
   });
 
   it('inserts on Enter key in URL input', () => {
-    const onInsertMarkdown = vi.fn();
+    const onInsertAsciiDoc = vi.fn();
     const onClose = vi.fn();
     const t = (key: string) => key;
 
-    render(<ImagePicker onInsertMarkdown={onInsertMarkdown} onClose={onClose} t={t} />);
+    render(<ImagePicker onInsertAsciiDoc={onInsertAsciiDoc} onClose={onClose} t={t} />);
 
     const urlInput = screen.getByLabelText(I18N_KEYS.image.urlLabel) as HTMLInputElement;
     fireEvent.change(urlInput, { target: { value: 'https://example.com/a.png' } });
@@ -62,30 +62,30 @@ describe('ImagePicker', () => {
 
     fireEvent.keyDown(urlInput, { key: 'Enter' });
 
-    expect(onInsertMarkdown).toHaveBeenCalledWith('![alt](https://example.com/a.png)');
+    expect(onInsertAsciiDoc).toHaveBeenCalledWith('image::https://example.com/a.png[alt]');
     expect(onClose).toHaveBeenCalled();
   });
 
   it('does not insert when URL is empty', () => {
-    const onInsertMarkdown = vi.fn();
+    const onInsertAsciiDoc = vi.fn();
     const onClose = vi.fn();
     const t = (key: string) => key;
 
-    render(<ImagePicker onInsertMarkdown={onInsertMarkdown} onClose={onClose} t={t} />);
+    render(<ImagePicker onInsertAsciiDoc={onInsertAsciiDoc} onClose={onClose} t={t} />);
 
     const insertBtn = screen.getByRole('button', { name: I18N_KEYS.image.insert });
     fireEvent.click(insertBtn);
 
-    expect(onInsertMarkdown).not.toHaveBeenCalled();
+    expect(onInsertAsciiDoc).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
   });
 
   it('does not insert when disabled', () => {
-    const onInsertMarkdown = vi.fn();
+    const onInsertAsciiDoc = vi.fn();
     const onClose = vi.fn();
     const t = (key: string) => key;
 
-    render(<ImagePicker onInsertMarkdown={onInsertMarkdown} onClose={onClose} t={t} disabled />);
+    render(<ImagePicker onInsertAsciiDoc={onInsertAsciiDoc} onClose={onClose} t={t} disabled />);
 
     const urlInput = screen.getByLabelText(I18N_KEYS.image.urlLabel) as HTMLInputElement;
     fireEvent.change(urlInput, { target: { value: 'https://example.com/a.png' } });
@@ -93,33 +93,33 @@ describe('ImagePicker', () => {
     const insertBtn = screen.getByRole('button', { name: I18N_KEYS.image.insert });
     fireEvent.click(insertBtn);
 
-    expect(onInsertMarkdown).not.toHaveBeenCalled();
+    expect(onInsertAsciiDoc).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
   });
 
   it('does not insert on Enter when URL is empty', () => {
-    const onInsertMarkdown = vi.fn();
+    const onInsertAsciiDoc = vi.fn();
     const onClose = vi.fn();
     const t = (key: string) => key;
 
-    render(<ImagePicker onInsertMarkdown={onInsertMarkdown} onClose={onClose} t={t} />);
+    render(<ImagePicker onInsertAsciiDoc={onInsertAsciiDoc} onClose={onClose} t={t} />);
 
     const urlInput = screen.getByLabelText(I18N_KEYS.image.urlLabel) as HTMLInputElement;
     fireEvent.keyDown(urlInput, { key: 'Enter' });
 
-    expect(onInsertMarkdown).not.toHaveBeenCalled();
+    expect(onInsertAsciiDoc).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
   });
 
   it('calls onImageSourceSelect and inserts immediately when a file is chosen', async () => {
-    const onInsertMarkdown = vi.fn();
+    const onInsertAsciiDoc = vi.fn();
     const onClose = vi.fn();
     const onImageSourceSelect = vi.fn().mockResolvedValue('blob:http://localhost/123');
     const t = (key: string) => key;
 
     render(
       <ImagePicker
-        onInsertMarkdown={onInsertMarkdown}
+        onInsertAsciiDoc={onInsertAsciiDoc}
         onClose={onClose}
         onImageSourceSelect={onImageSourceSelect}
         t={t}
@@ -134,7 +134,7 @@ describe('ImagePicker', () => {
 
     await waitFor(() => {
       expect(onImageSourceSelect).toHaveBeenCalledWith(file);
-      expect(onInsertMarkdown).toHaveBeenCalledWith('![](blob:http://localhost/123)');
+      expect(onInsertAsciiDoc).toHaveBeenCalledWith('image::blob:http://localhost/123[]');
       expect(onClose).toHaveBeenCalled();
     });
   });

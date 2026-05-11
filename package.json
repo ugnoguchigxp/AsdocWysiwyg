@@ -12,12 +12,16 @@
       "types": "./dist/index.d.ts"
     },
     "./style": "./dist/index.css",
+    "./style.css": "./dist/index.css",
     "./theme": "./dist/theme.css",
+    "./theme.css": "./dist/theme.css",
+    "./bundle.css": "./dist/bundle.css",
+    "./dist/bundle.css": "./dist/bundle.css",
     "./dist/index.css": "./dist/index.css"
   },
   "files": ["dist", "README.md", "LICENSE", "CHANGELOG.md"],
   "scripts": {
-    "dev": "bun build --watch ./src/index.ts --outdir ./dist --external react --external react-dom --external mermaid",
+    "dev": "bun build --watch ./src/index.ts --outdir ./dist --external react --external react-dom",
     "build": "pnpm run build:js && pnpm run build:css && pnpm run build:bundle && pnpm run typecheck",
     "build:js": "vite build",
     "build:css": "cp ./src/index.css ./dist/index.css && cp ./src/theme.css ./dist/theme.css",
@@ -63,14 +67,8 @@
     "uuid": "^11.0.3"
   },
   "peerDependencies": {
-    "mermaid": "^11.0.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3"
-  },
-  "peerDependenciesMeta": {
-    "mermaid": {
-      "optional": true
-    }
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
@@ -85,8 +83,10 @@
     "@types/uuid": "^10.0.0",
     "@vitejs/plugin-react": "^5.1.2",
     "@vitest/coverage-v8": "2.1.9",
-    "@vitest/ui": "^4.0.16",
+    "@vitest/ui": "2.1.9",
+    "asciidoctor": "^3.0.4",
     "jsdom": "^27.2.0",
+    "parse5": "^8.0.1",
     "tailwindcss": "^4.1.18",
     "typescript": "^5.6.0",
     "vite": "^7.3.0",

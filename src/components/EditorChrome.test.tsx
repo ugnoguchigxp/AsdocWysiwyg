@@ -3,20 +3,20 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { EditorChrome } from '../../src/components/EditorChrome';
 
-const mockMarkdownToolbar = vi.fn();
-const mockMarkdownSyntaxStatus = vi.fn();
+const mockAsdocToolbar = vi.fn();
+const mockAsdocSyntaxStatus = vi.fn();
 
-vi.mock('../../src/components/MarkdownToolbar', () => ({
-  MarkdownToolbar: (props: unknown) => {
-    mockMarkdownToolbar(props);
-    return <div data-testid="markdown-toolbar" />;
+vi.mock('../../src/components/AsdocToolbar', () => ({
+  AsdocToolbar: (props: unknown) => {
+    mockAsdocToolbar(props);
+    return <div data-testid="asdoc-toolbar" />;
   },
 }));
 
-vi.mock('../../src/components/MarkdownSyntaxStatus', () => ({
-  MarkdownSyntaxStatus: (props: unknown) => {
-    mockMarkdownSyntaxStatus(props);
-    return <div data-testid="markdown-syntax-status" />;
+vi.mock('../../src/components/AsdocSyntaxStatus', () => ({
+  AsdocSyntaxStatus: (props: unknown) => {
+    mockAsdocSyntaxStatus(props);
+    return <div data-testid="asdoc-syntax-status" />;
   },
 }));
 
@@ -33,8 +33,8 @@ describe('EditorChrome', () => {
         effectiveShowSyntaxStatus={false}
         effectiveShowPasteDebug={false}
         showDownloadButton={true}
-        onDownloadAsMarkdown={vi.fn()}
-        onInsertMarkdown={vi.fn()}
+        onDownloadAsAsciiDoc={vi.fn()}
+        onInsertAsciiDoc={vi.fn()}
         pasteEvents={[]}
         onClearPasteEvents={vi.fn()}
       >
@@ -42,9 +42,9 @@ describe('EditorChrome', () => {
       </EditorChrome>,
     );
 
-    expect(screen.getByTestId('markdown-toolbar')).toBeDefined();
+    expect(screen.getByTestId('asdoc-toolbar')).toBeDefined();
     expect(screen.getByTestId('child')).toBeDefined();
-    expect(mockMarkdownToolbar).toHaveBeenCalled();
+    expect(mockAsdocToolbar).toHaveBeenCalled();
   });
 
   it('renders syntax status when enabled', () => {
@@ -59,8 +59,8 @@ describe('EditorChrome', () => {
         effectiveShowSyntaxStatus={true}
         effectiveShowPasteDebug={false}
         showDownloadButton={false}
-        onDownloadAsMarkdown={vi.fn()}
-        onInsertMarkdown={vi.fn()}
+        onDownloadAsAsciiDoc={vi.fn()}
+        onInsertAsciiDoc={vi.fn()}
         pasteEvents={[]}
         onClearPasteEvents={vi.fn()}
       >
@@ -68,8 +68,8 @@ describe('EditorChrome', () => {
       </EditorChrome>,
     );
 
-    expect(screen.getByTestId('markdown-syntax-status')).toBeDefined();
-    expect(mockMarkdownSyntaxStatus).toHaveBeenCalled();
+    expect(screen.getByTestId('asdoc-syntax-status')).toBeDefined();
+    expect(mockAsdocSyntaxStatus).toHaveBeenCalled();
   });
 
   it('renders paste debug panel and clears events', () => {
@@ -83,8 +83,8 @@ describe('EditorChrome', () => {
         effectiveShowSyntaxStatus={false}
         effectiveShowPasteDebug={true}
         showDownloadButton={false}
-        onDownloadAsMarkdown={vi.fn()}
-        onInsertMarkdown={vi.fn()}
+        onDownloadAsAsciiDoc={vi.fn()}
+        onInsertAsciiDoc={vi.fn()}
         pasteEvents={[
           {
             timestamp: 1,
@@ -99,7 +99,7 @@ describe('EditorChrome', () => {
       </EditorChrome>,
     );
 
-    const clearButton = screen.getByRole('button', { name: 'markdown_editor.clear' });
+    const clearButton = screen.getByRole('button', { name: 'asciidoc_editor.clear' });
     fireEvent.click(clearButton);
     expect(onClearPasteEvents).toHaveBeenCalled();
   });

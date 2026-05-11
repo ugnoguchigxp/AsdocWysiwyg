@@ -44,13 +44,13 @@ function renderWithWrapper(ui: React.ReactNode) {
 
 describe('FloatingToolbar - Component behavior', () => {
   let mockEditor: ReturnType<typeof createMockEditor>;
-  const defaultOnInsertMarkdown = vi.fn();
-  const defaultOnDownloadAsMarkdown = vi.fn();
+  const defaultOnInsertAsciiDoc = vi.fn();
+  const defaultOnDownloadAsAsciiDoc = vi.fn();
 
   beforeEach(() => {
     mockEditor = createMockEditor();
-    defaultOnInsertMarkdown.mockClear();
-    defaultOnDownloadAsMarkdown.mockClear();
+    defaultOnInsertAsciiDoc.mockClear();
+    defaultOnDownloadAsAsciiDoc.mockClear();
   });
 
   describe('Rendering based on props', () => {
@@ -60,7 +60,7 @@ describe('FloatingToolbar - Component behavior', () => {
           editor={mockEditor}
           visible={true}
           position={{ top: 100, left: 200 }}
-          onInsertMarkdown={defaultOnInsertMarkdown}
+          onInsertAsciiDoc={defaultOnInsertAsciiDoc}
           editable={true}
         />,
       );
@@ -75,7 +75,7 @@ describe('FloatingToolbar - Component behavior', () => {
           editor={mockEditor}
           visible={false}
           position={{ top: 100, left: 200 }}
-          onInsertMarkdown={defaultOnInsertMarkdown}
+          onInsertAsciiDoc={defaultOnInsertAsciiDoc}
           editable={true}
         />,
       );
@@ -90,7 +90,7 @@ describe('FloatingToolbar - Component behavior', () => {
           editor={mockEditor}
           visible={true}
           position={{ top: 100, left: 200 }}
-          onInsertMarkdown={defaultOnInsertMarkdown}
+          onInsertAsciiDoc={defaultOnInsertAsciiDoc}
           editable={false}
         />,
       );
@@ -105,7 +105,7 @@ describe('FloatingToolbar - Component behavior', () => {
           editor={mockEditor}
           visible={true}
           position={{ top: 150, left: 300 }}
-          onInsertMarkdown={defaultOnInsertMarkdown}
+          onInsertAsciiDoc={defaultOnInsertAsciiDoc}
           editable={true}
         />,
       );
@@ -116,14 +116,14 @@ describe('FloatingToolbar - Component behavior', () => {
     });
   });
 
-  describe('Props forwarding to MarkdownToolbar', () => {
+  describe('Props forwarding to AsdocToolbar', () => {
     it('passes editor prop correctly', () => {
       renderWithWrapper(
         <FloatingToolbar
           editor={mockEditor}
           visible={true}
           position={{ top: 0, left: 0 }}
-          onInsertMarkdown={defaultOnInsertMarkdown}
+          onInsertAsciiDoc={defaultOnInsertAsciiDoc}
           editable={true}
         />,
       );
@@ -132,13 +132,13 @@ describe('FloatingToolbar - Component behavior', () => {
       expect(buttons.length).toBeGreaterThan(0);
     });
 
-    it('passes selectedText to MarkdownToolbar', () => {
+    it('passes selectedText to AsdocToolbar', () => {
       renderWithWrapper(
         <FloatingToolbar
           editor={mockEditor}
           visible={true}
           position={{ top: 0, left: 0 }}
-          onInsertMarkdown={defaultOnInsertMarkdown}
+          onInsertAsciiDoc={defaultOnInsertAsciiDoc}
           editable={true}
           selectedText="Hello World"
         />,
@@ -154,7 +154,7 @@ describe('FloatingToolbar - Component behavior', () => {
           editor={mockEditor}
           visible={true}
           position={{ top: 0, left: 0 }}
-          onInsertMarkdown={defaultOnInsertMarkdown}
+          onInsertAsciiDoc={defaultOnInsertAsciiDoc}
           editable={false}
         />,
       );
@@ -163,16 +163,16 @@ describe('FloatingToolbar - Component behavior', () => {
       expect(toolbar).not.toBeInTheDocument();
     });
 
-    it('passes showDownloadButton to MarkdownToolbar', () => {
+    it('passes showDownloadButton to AsdocToolbar', () => {
       renderWithWrapper(
         <FloatingToolbar
           editor={mockEditor}
           visible={true}
           position={{ top: 0, left: 0 }}
-          onInsertMarkdown={defaultOnInsertMarkdown}
+          onInsertAsciiDoc={defaultOnInsertAsciiDoc}
           editable={true}
           showDownloadButton={true}
-          onDownloadAsMarkdown={defaultOnDownloadAsMarkdown}
+          onDownloadAsAsciiDoc={defaultOnDownloadAsAsciiDoc}
         />,
       );
 
@@ -188,7 +188,7 @@ describe('FloatingToolbar - Component behavior', () => {
           editor={mockEditor}
           visible={true}
           position={{ top: 0, left: 0 }}
-          onInsertMarkdown={defaultOnInsertMarkdown}
+          onInsertAsciiDoc={defaultOnInsertAsciiDoc}
           editable={true}
           selectedText="selected text"
         />,
@@ -206,7 +206,7 @@ describe('FloatingToolbar - Component behavior', () => {
           editor={mockEditor}
           visible={true}
           position={{ top: 0, left: 0 }}
-          onInsertMarkdown={defaultOnInsertMarkdown}
+          onInsertAsciiDoc={defaultOnInsertAsciiDoc}
           editable={true}
           selectedText=""
         />,
@@ -219,13 +219,13 @@ describe('FloatingToolbar - Component behavior', () => {
       expect(screen.getByTitle('ListOrdered')).toBeInTheDocument();
     });
 
-    it('calls onInsertMarkdown for blockquote button', () => {
+    it('calls onInsertAsciiDoc for blockquote button', () => {
       renderWithWrapper(
         <FloatingToolbar
           editor={mockEditor}
           visible={true}
           position={{ top: 0, left: 0 }}
-          onInsertMarkdown={defaultOnInsertMarkdown}
+          onInsertAsciiDoc={defaultOnInsertAsciiDoc}
           editable={true}
         />,
       );
@@ -233,16 +233,16 @@ describe('FloatingToolbar - Component behavior', () => {
       const blockquoteButton = screen.getByTitle('Quote');
       fireEvent.click(blockquoteButton);
 
-      expect(defaultOnInsertMarkdown).toHaveBeenCalledWith('> ');
+      expect(defaultOnInsertAsciiDoc).toHaveBeenCalledWith('____\n\n____');
     });
 
-    it('calls onInsertMarkdown for bullet list button', () => {
+    it('calls onInsertAsciiDoc for bullet list button', () => {
       renderWithWrapper(
         <FloatingToolbar
           editor={mockEditor}
           visible={true}
           position={{ top: 0, left: 0 }}
-          onInsertMarkdown={defaultOnInsertMarkdown}
+          onInsertAsciiDoc={defaultOnInsertAsciiDoc}
           editable={true}
         />,
       );
@@ -250,16 +250,16 @@ describe('FloatingToolbar - Component behavior', () => {
       const listButton = screen.getByTitle('List');
       fireEvent.click(listButton);
 
-      expect(defaultOnInsertMarkdown).toHaveBeenCalledWith('- ');
+      expect(defaultOnInsertAsciiDoc).toHaveBeenCalledWith('* ');
     });
 
-    it('calls onInsertMarkdown for ordered list button', () => {
+    it('calls onInsertAsciiDoc for ordered list button', () => {
       renderWithWrapper(
         <FloatingToolbar
           editor={mockEditor}
           visible={true}
           position={{ top: 0, left: 0 }}
-          onInsertMarkdown={defaultOnInsertMarkdown}
+          onInsertAsciiDoc={defaultOnInsertAsciiDoc}
           editable={true}
         />,
       );
@@ -267,16 +267,16 @@ describe('FloatingToolbar - Component behavior', () => {
       const orderedListButton = screen.getByTitle('ListOrdered');
       fireEvent.click(orderedListButton);
 
-      expect(defaultOnInsertMarkdown).toHaveBeenCalledWith('1. ');
+      expect(defaultOnInsertAsciiDoc).toHaveBeenCalledWith('. ');
     });
 
-    it('calls onInsertMarkdown for code block button', () => {
+    it('calls onInsertAsciiDoc for code block button', () => {
       renderWithWrapper(
         <FloatingToolbar
           editor={mockEditor}
           visible={true}
           position={{ top: 0, left: 0 }}
-          onInsertMarkdown={defaultOnInsertMarkdown}
+          onInsertAsciiDoc={defaultOnInsertAsciiDoc}
           editable={true}
         />,
       );
@@ -284,7 +284,7 @@ describe('FloatingToolbar - Component behavior', () => {
       const codeBlockButton = screen.getByTitle('FileCode');
       fireEvent.click(codeBlockButton);
 
-      expect(defaultOnInsertMarkdown).toHaveBeenCalledWith('```\n\n```');
+      expect(defaultOnInsertAsciiDoc).toHaveBeenCalledWith('[source]\n----\n\n----');
     });
   });
 
@@ -295,7 +295,7 @@ describe('FloatingToolbar - Component behavior', () => {
           editor={mockEditor}
           visible={true}
           position={{ top: 0, left: 0 }}
-          onInsertMarkdown={defaultOnInsertMarkdown}
+          onInsertAsciiDoc={defaultOnInsertAsciiDoc}
           editable={true}
         />,
       );
@@ -315,7 +315,7 @@ describe('FloatingToolbar - Component behavior', () => {
           editor={mockEditor}
           visible={true}
           position={{ top: 0, left: 0 }}
-          onInsertMarkdown={defaultOnInsertMarkdown}
+          onInsertAsciiDoc={defaultOnInsertAsciiDoc}
           editable={true}
         />,
       );

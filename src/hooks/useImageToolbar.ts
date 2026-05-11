@@ -1,8 +1,5 @@
 import type { Editor } from '@tiptap/react';
 import { useCallback, useEffect, useState } from 'react';
-import { createLogger } from '../utils/logger';
-
-const log = createLogger('useImageToolbar');
 
 interface IImageToolbarState {
   visible: boolean;

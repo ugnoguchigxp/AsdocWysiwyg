@@ -9,7 +9,7 @@ describe('DownloadMenu', () => {
     disabled: false,
     onToggle: vi.fn(),
     onClose: vi.fn(),
-    onDownloadAsMarkdown: vi.fn(),
+    onDownloadAsAsciiDoc: vi.fn(),
     t: (key: string) => key,
   };
 
@@ -32,16 +32,16 @@ describe('DownloadMenu', () => {
     render(<DownloadMenu {...defaultProps} isOpen />);
 
     expect(screen.getByText(I18N_KEYS.exportMenuTitle)).toBeTruthy();
-    expect(screen.getByText(I18N_KEYS.markdownFile)).toBeTruthy();
+    expect(screen.getByText(I18N_KEYS.asciidocFile)).toBeTruthy();
   });
 
-  it('calls onDownloadAsMarkdown and onClose when download option is clicked', () => {
+  it('calls onDownloadAsAsciiDoc and onClose when download option is clicked', () => {
     render(<DownloadMenu {...defaultProps} isOpen />);
 
-    const downloadButton = screen.getByText(I18N_KEYS.markdownFile);
+    const downloadButton = screen.getByText(I18N_KEYS.asciidocFile);
     fireEvent.click(downloadButton);
 
-    expect(defaultProps.onDownloadAsMarkdown).toHaveBeenCalledTimes(1);
+    expect(defaultProps.onDownloadAsAsciiDoc).toHaveBeenCalledTimes(1);
     expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
   });
 

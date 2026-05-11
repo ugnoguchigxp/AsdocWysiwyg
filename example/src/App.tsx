@@ -1,314 +1,524 @@
 import { useEffect, useRef, useState } from 'react';
 
 import {
-  type IMarkdownEditorRef,
-  JsonToMarkdownConverter,
-  MarkdownEditor,
-  MarkdownTipTapConverter,
+  AsdocEditor,
+  type IAsdocEditorRef,
+  type ISelectionInfo,
   type ToolbarMode,
-} from 'markdown-wysiwyg-editor';
-import 'markdown-wysiwyg-editor/style.css';
-import mermaid from 'mermaid';
+} from 'asdoc-wysiwyg';
+import 'asdoc-wysiwyg/style.css';
+
+type ExportFormat = 'html' | 'pdf' | 'epub';
+
+type ExportCapabilities = Record<ExportFormat, boolean>;
+
+const INCLUDE_MAP = {
+  'partials/common-note.adoc': `NOTE: This note is expanded from include::partials/common-note.adoc[].
+
+Use this area to verify include expansion behavior in the editor.`,
+} as const;
+
+const INITIAL_CONTENT = `== Asdoc WYSIWYG Comprehensive Sample
+
+このサンプルは、現時点で実装済みの主要機能をまとめて確認するための内容です。
+
+=== Inline Formatting
+
+通常テキスト / *太字* / _斜体_ / +inline code+ / [line-through]#取り消し線#
+
+リンク: link:https://asciidoctor.org[Asciidoctor]
+
+=== Headings and Lists
+
+==== Bullet List
+
+* Primary item
+* Second item
+** Nested bullet
+*** Deep nested bullet
+
+==== Ordered List
+
+. Step 1
+. Step 2
+.. Sub-step 2.1
+.. Sub-step 2.2
+. Step 3
+
+=== Blockquote
+
+____
+AsciiDoc is a text document format for writing notes, documentation, and books.
+It works well with plain text workflows.
+____
+
+'''
+
+=== Admonitions
+
+NOTE: This is an inline note admonition.
+TIP: Toolbar can insert block-style admonitions as well.
+
+[WARNING]
+====
+This warning block keeps multi-line content.
+Use this area to confirm block admonition roundtrip behavior.
+====
+
+=== Code Blocks
+
+[source,ts]
+----
+type User = { id: string; name: string };
+
+const users: User[] = [{ id: "u1", name: "Ada" }];
+console.log(users.map((u) => u.name).join(", "));
+----
+
+----
+Plain code block without language.
+Line 2
+----
+
+=== Tables
+
+==== Basic Table (single-line rows)
+
+|===
+| Feature | Support | Notes
+| WYSIWYG | Yes | Editing in TipTap
+| AsciiDoc Export | Yes | getAsciiDoc()
+|===
+
+==== Header/Table Attributes (one cell per line)
+
+[cols="3*",options="header"]
+|===
+| Key
+| Value
+| Description
+
+| toolbarMode
+| fixed/hidden/floating
+| Switch toolbar behavior.
+
+| finalizeImages
+| ref API
+| Replaces blob URLs with uploaded URLs.
+
+| table cell with separator
+| A\\|B
+| Escaped cell separator sample.
+|===
+
+=== Images
+
+image::https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&q=80[Chip close-up]
+
+[width=55%,align=left]
+image::https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1200&q=80[Landscape,width=100%,float=right]
+
+=== Includes and Conditionals
+
+ifdef::backend-html5[]
+include::partials/common-note.adoc[]
+endif::backend-html5[]
+
+ifndef::backend-pdf[]
+This line is rendered because backend-pdf is not set.
+endif::backend-pdf[]
+`;
 
 function App() {
-  const [content, setContent] = useState<string>(
-    '# Markdown WYSIWYG Editor Demo\n' +
-      '\n' +
-      'このサンプルでは、エディタでサポートしている主な要素を一通り確認できます。\n' +
-      '\n' +
-      '## 1. Basic Text\n' +
-      '\n' +
-      '- **Bold text**\n' +
-      '- *Italic text*\n' +
-      '- ~~Strikethrough~~\n' +
-      '- `Inline code`\n' +
-      '\n' +
-      '### Blockquote\n' +
-      '\n' +
-      '> Markdown is a lightweight markup language for creating formatted text.\n' +
-      '\n' +
-      '## 2. Lists\n' +
-      '\n' +
-      '- Bullet item 1\n' +
-      '- Bullet item 2\n' +
-      '  - Nested bullet item (level 2)\n' +
-      '    - Nested bullet item (level 3)\n' +
-      '      - Nested bullet item (level 4)\n' +
-      '\n' +
-      '1. Numbered item 1\n' +
-      '2. Numbered item 2\n' +
-      '   1. Nested numbered item (level 2)\n' +
-      '   2. Nested numbered item (level 2)\n' +
-      '      - Mixed nested bullet under numbered\n' +
-      '\n' +
-      '## 3. Links & Images\n' +
-      '\n' +
-      '- Link: [GitHub](https://github.com)\n' +
-      '- Image (Markdown syntax, 実際の表示はホスト環境に依存します):\n' +
-      '\n' +
-      '  ![Sample Image](/images/markdown-sample.png)\n' +
-      '\n' +
-      '## 4. Code Blocks\n' +
-      '\n' +
-      '```ts\n' +
-      'function greet(name: string): string {\n' +
-      '  return `Hello, ${name}!`;\n' +
-      '}\n' +
-      '```\n' +
-      '\n' +
-      '## 5. Tables\n' +
-      '\n' +
-      '| Feature | Support | Efficiency |\n' +
-      '| :--- | :---: | ---: |\n' +
-      '| WYSIWYG | ✅ | High |\n' +
-      '| Markdown | ✅ | Excellent |\n' +
-      '| Mermaid | ✅ | High |\n' +
-      '\n' +
-      '## 6. Mermaid Diagrams\n' +
-      '\n' +
-      '```mermaid\n' +
-      'graph TD\n' +
-      '  A[Start] --> B{Valid?}\n' +
-      '  B -- Yes --> C[Process]\n' +
-      '  B -- No --> D[Error]\n' +
-      '  C --> E[End]\n' +
-      '```\n' +
-      '\n' +
-      '## 7. Reference & Anchor Links\n' +
-      '\n' +
-      '### Anchor Links\n' +
-      'このセクションの冒頭にある [Section 1](#1-basic-text) へ戻ることができます。\n' +
-      '\n' +
-      '### Reference Links\n' +
-      '管理画面、SSG、認証、メディア管理、プラグイン拡張までを統合し、**クラウド環境やエッジ向けのコンテンツプラットフォーム**として活用できます。([GitHub][1])\n' +
-      '\n' +
-      '文中で [GitHub][1] や [Documentation][2]、あるいは [TipTap][3] のようにリンクを記述し、文末でまとめて定義できます。\n' +
-      '\n' +
-      '[1]: https://github.com/ugnoguchigxp/markdownWysiwyg "GitHub Repository"\n' +
-      '[2]: https://tiptap.dev/docs "Official Documentation"\n' +
-      '[3]: https://tiptap.dev "TipTap Editor Framework"\n',
-  );
-
+  const [content, setContent] = useState<string>(INITIAL_CONTENT);
   const [isEditable, setIsEditable] = useState(true);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [toolbarMode, setToolbarMode] = useState<ToolbarMode>('fixed');
-  const editorRef = useRef<IMarkdownEditorRef>(null);
+  const [enableImage, setEnableImage] = useState(true);
+  const [enableTable, setEnableTable] = useState(true);
+  const [enableCodeBlock, setEnableCodeBlock] = useState(true);
+  const [enableLink, setEnableLink] = useState(true);
+  const [showSyntaxStatus, setShowSyntaxStatus] = useState(true);
+  const [showPasteDebug, setShowPasteDebug] = useState(false);
+  const [editorReady, setEditorReady] = useState(false);
+  const [pendingFilesCount, setPendingFilesCount] = useState(0);
+  const [selectionInfo, setSelectionInfo] = useState<ISelectionInfo | null>(null);
+  const [finalizeMessage, setFinalizeMessage] = useState('Not finalized yet');
+  const [isFinalizing, setIsFinalizing] = useState(false);
+  const [isExporting, setIsExporting] = useState<ExportFormat | null>(null);
+  const [exportStatus, setExportStatus] = useState('No export executed yet');
+  const [exportCapabilities, setExportCapabilities] = useState<ExportCapabilities>({
+    html: false,
+    pdf: false,
+    epub: false,
+  });
+
+  const editorRef = useRef<IAsdocEditorRef>(null);
 
   useEffect(() => {
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
       document.documentElement.setAttribute('data-theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.setAttribute('data-theme', 'light');
+      return;
     }
+    document.documentElement.classList.remove('dark');
+    document.documentElement.setAttribute('data-theme', 'light');
   }, [theme]);
 
-  // Toggle button handler
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  useEffect(() => {
+    const fetchCapabilities = async () => {
+      try {
+        const response = await fetch('/api/asciidoc/capabilities');
+        if (!response.ok) {
+          throw new Error(`Capability API failed: ${response.status}`);
+        }
+        const data = (await response.json()) as ExportCapabilities;
+        setExportCapabilities({
+          html: !!data.html,
+          pdf: !!data.pdf,
+          epub: !!data.epub,
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        setExportStatus(`Capability check failed: ${message}`);
+      }
+    };
+    fetchCapabilities();
+  }, []);
+
+  const refreshPendingFiles = () => {
+    const count = editorRef.current?.getPendingFiles().size ?? 0;
+    setPendingFilesCount(count);
+  };
+
+  const finalizeImages = async () => {
+    if (!editorRef.current) return;
+    setIsFinalizing(true);
+    setFinalizeMessage('Finalizing pending images...');
+
+    try {
+      const uploadedUrls: string[] = [];
+      const asciidoc = await editorRef.current.finalizeImages(async (file) => {
+        const safeName = encodeURIComponent(file.name.replace(/\s+/g, '-').toLowerCase());
+        const url = `https://cdn.example.local/${Date.now()}-${safeName}`;
+        uploadedUrls.push(url);
+        return url;
+      });
+
+      setContent(asciidoc);
+      setFinalizeMessage(
+        uploadedUrls.length > 0
+          ? `Finalized ${uploadedUrls.length} image(s)`
+          : 'No pending image found',
+      );
+      refreshPendingFiles();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      setFinalizeMessage(`Finalize failed: ${message}`);
+    } finally {
+      setIsFinalizing(false);
+    }
+  };
+
+  const downloadAsciiDoc = () => {
+    const asciidoc = editorRef.current ? editorRef.current.getAsciiDoc() : content;
+    const blob = new Blob([asciidoc], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'document.adoc';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const exportViaAsciidoctor = async (format: ExportFormat) => {
+    const asciidoc = editorRef.current ? editorRef.current.getAsciiDoc() : content;
+    setIsExporting(format);
+    setExportStatus(`Exporting ${format.toUpperCase()}...`);
+
+    try {
+      const response = await fetch('/api/asciidoc/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          format,
+          content: asciidoc,
+        }),
+      });
+
+      if (!response.ok) {
+        const payload = (await response.json()) as { message?: string };
+        throw new Error(payload.message ?? `Export failed (${response.status})`);
+      }
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `document.${format}`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      setExportStatus(`${format.toUpperCase()} export completed`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      setExportStatus(`${format.toUpperCase()} export failed: ${message}`);
+    } finally {
+      setIsExporting(null);
+    }
   };
 
   return (
     <div
-      className={`min-h-screen flex flex-col font-sans transition-colors duration-200 ${theme === 'dark' ? 'bg-slate-900 text-slate-100' : 'bg-slate-50 text-slate-900'}`}
+      className={`min-h-screen transition-colors duration-200 ${theme === 'dark' ? 'bg-slate-900 text-slate-100' : 'bg-slate-50 text-slate-900'}`}
     >
-      {/* Header */}
       <header
-        className={`border-b sticky top-0 z-10 shadow-sm transition-colors duration-200 ${theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'}`}
+        className={`border-b transition-colors duration-200 ${theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'}`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="bg-blue-600 p-1.5 rounded-lg">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={2}
-                stroke="currentColor"
-                className="w-5 h-5 text-white"
-              >
-                <title>Editor icon</title>
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
-                />
-              </svg>
-            </div>
-            <h1
-              className={`text-xl font-bold tracking-tight ${theme === 'dark' ? 'text-slate-100' : 'text-slate-800'}`}
-            >
-              Markdown WYSIWYG Editor
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-4">
-            {/* Theme Toggle */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className={`p-2 rounded-full transition-colors ${theme === 'dark' ? 'bg-slate-700 text-yellow-300 hover:bg-slate-600' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
-              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            >
-              {theme === 'dark' ? (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="w-5 h-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <title>Light mode icon</title>
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
-                  />
-                </svg>
-              ) : (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="w-5 h-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <title>Dark mode icon</title>
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
-                  />
-                </svg>
-              )}
-            </button>
-
-            <label
-              className={`flex items-center gap-2 text-sm font-medium px-3 py-1.5 rounded-full transition-colors cursor-pointer select-none ${theme === 'dark' ? 'bg-slate-700 text-slate-200 hover:bg-slate-600' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
-            >
-              <input
-                type="checkbox"
-                checked={isEditable}
-                onChange={(e) => setIsEditable(e.target.checked)}
-                className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
-              />
-              Editable Mode
-            </label>
-
-            {/* Toolbar Mode Selector */}
-            <select
-              value={toolbarMode}
-              onChange={(e) => setToolbarMode(e.target.value as ToolbarMode)}
-              className={`text-sm font-medium px-3 py-1.5 rounded-full transition-colors cursor-pointer ${theme === 'dark' ? 'bg-slate-700 text-slate-200 hover:bg-slate-600 border-slate-600' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border-slate-200'} border`}
-            >
-              <option value="fixed">Toolbar: Fixed</option>
-              <option value="hidden">Toolbar: Hidden</option>
-              <option value="floating">Toolbar: Floating</option>
-            </select>
-            <a
-              href="https://github.com/ugnoguchigxp/markdownWysiwyg"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`transition-colors ${theme === 'dark' ? 'text-slate-400 hover:text-slate-300' : 'text-slate-400 hover:text-slate-600'}`}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <title>GitHub</title>
-                <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-              </svg>
-            </a>
-          </div>
+        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center gap-3">
+          <h1 className="text-lg font-semibold">Asdoc WYSIWYG Feature Demo</h1>
+          <button
+            type="button"
+            className="px-3 py-1 text-sm rounded border border-border bg-background"
+            onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+          >
+            Theme: {theme}
+          </button>
+          <button
+            type="button"
+            className="px-3 py-1 text-sm rounded border border-border bg-background"
+            onClick={() => setContent(INITIAL_CONTENT)}
+          >
+            Reset Content
+          </button>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row gap-8 py-8">
-          {/* Editor Column */}
-          <div className="flex flex-col gap-2 h-full flex-1 min-w-0">
-            <div className="flex items-center justify-between px-1">
-              <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider">
-                Editor
-              </h2>
-              <span className="text-xs text-slate-400">Auto-height Mode</span>
-            </div>
-            <div className="min-h-[500px] bg-background rounded-xl shadow-sm border border-border flex flex-col overflow-visible">
-              <MarkdownEditor
-                ref={editorRef}
-                initialContent={content}
-                onChange={setContent}
-                editable={isEditable}
-                toolbarMode={toolbarMode}
-                mermaidLib={mermaid}
-                enableMermaid={true}
-                onImageSourceSelect={async (file) => {
-                  console.log('Immediate Preview with blob URL:', file.name);
-                  // Return blob URL to enable immediate rendering and deferred upload
-                  return URL.createObjectURL(file);
-                }}
-                publicImagePathPrefix="/images"
-                className="h-full flex flex-col"
-                autoHeight={true}
-                enableVerticalScroll={false}
-                showDownloadButton={true}
-              />
-            </div>
+      <main className="max-w-7xl mx-auto px-4 py-6 flex flex-col gap-4">
+        <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={isEditable}
+              onChange={(e) => setIsEditable(e.target.checked)}
+            />
+            Editable
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={enableImage}
+              onChange={(e) => setEnableImage(e.target.checked)}
+            />
+            enableImage
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={enableTable}
+              onChange={(e) => setEnableTable(e.target.checked)}
+            />
+            enableTable
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={enableCodeBlock}
+              onChange={(e) => setEnableCodeBlock(e.target.checked)}
+            />
+            enableCodeBlock
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={enableLink}
+              onChange={(e) => setEnableLink(e.target.checked)}
+            />
+            enableLink
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={showSyntaxStatus}
+              onChange={(e) => setShowSyntaxStatus(e.target.checked)}
+            />
+            showSyntaxStatus
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={showPasteDebug}
+              onChange={(e) => setShowPasteDebug(e.target.checked)}
+            />
+            showPasteDebug
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <span>toolbarMode</span>
+            <select
+              value={toolbarMode}
+              onChange={(e) => setToolbarMode(e.target.value as ToolbarMode)}
+              className="px-2 py-1 rounded border border-border bg-background"
+            >
+              <option value="fixed">fixed</option>
+              <option value="hidden">hidden</option>
+              <option value="floating">floating</option>
+            </select>
+          </label>
+        </section>
+
+        <section className="rounded-xl border border-border bg-background p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className="px-3 py-1.5 text-sm rounded border border-border bg-background"
+              onClick={downloadAsciiDoc}
+            >
+              Download .adoc
+            </button>
+            <button
+              type="button"
+              className="px-3 py-1.5 text-sm rounded border border-border bg-background disabled:opacity-50"
+              onClick={() => exportViaAsciidoctor('html')}
+              disabled={isExporting !== null || !exportCapabilities.html}
+            >
+              {isExporting === 'html' ? 'Exporting HTML...' : 'Export HTML'}
+            </button>
+            <button
+              type="button"
+              className="px-3 py-1.5 text-sm rounded border border-border bg-background disabled:opacity-50"
+              onClick={() => exportViaAsciidoctor('pdf')}
+              disabled={isExporting !== null || !exportCapabilities.pdf}
+            >
+              {isExporting === 'pdf' ? 'Exporting PDF...' : 'Export PDF'}
+            </button>
+            <button
+              type="button"
+              className="px-3 py-1.5 text-sm rounded border border-border bg-background disabled:opacity-50"
+              onClick={() => exportViaAsciidoctor('epub')}
+              disabled={isExporting !== null || !exportCapabilities.epub}
+            >
+              {isExporting === 'epub' ? 'Exporting EPUB...' : 'Export EPUB'}
+            </button>
+          </div>
+          <div className="mt-2 text-xs text-slate-500">
+            {`HTML:${exportCapabilities.html ? 'ready' : 'unavailable'} / PDF:${exportCapabilities.pdf ? 'ready' : 'unavailable'} / EPUB:${exportCapabilities.epub ? 'ready' : 'unavailable'}`}
+          </div>
+          <div className="text-xs text-slate-500">{exportStatus}</div>
+        </section>
+
+        <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="min-h-[560px] rounded-xl border border-border bg-background overflow-visible">
+            <AsdocEditor
+              ref={editorRef}
+              value={content}
+              onChange={setContent}
+              editable={isEditable}
+              toolbarMode={toolbarMode}
+              enableImage={enableImage}
+              enableTable={enableTable}
+              enableCodeBlock={enableCodeBlock}
+              enableLink={enableLink}
+              showSyntaxStatus={showSyntaxStatus}
+              showPasteDebug={showPasteDebug}
+              showDownloadButton={true}
+              autoHeight={true}
+              enableVerticalScroll={false}
+              publicImagePathPrefix="/images"
+              includeMap={INCLUDE_MAP}
+              onSelectionChange={setSelectionInfo}
+              onEditorReady={() => {
+                setEditorReady(true);
+                refreshPendingFiles();
+              }}
+              onImageSourceSelect={async (file) => URL.createObjectURL(file)}
+              className="h-full"
+            />
           </div>
 
-          {/* Preview Column */}
-          <div className="flex flex-col gap-2 h-full lg:w-[624px] lg:flex-none">
-            <div className="flex items-center justify-between px-1">
-              <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider">
-                Raw Output
-              </h2>
-              <span className="text-xs text-slate-400">Markdown Source</span>
+          <aside className="rounded-xl border border-border bg-background p-4 space-y-4">
+            <div className="space-y-1 text-sm">
+              <div>Editor ready: {editorReady ? 'yes' : 'no'}</div>
+              <div>Pending files: {pendingFilesCount}</div>
+              <div>Selection node: {selectionInfo?.nodeType ?? 'none'}</div>
+              <div>Selection syntax: {selectionInfo?.asciidocSyntax ?? 'none'}</div>
+              <div>HTML export: {exportCapabilities.html ? 'ready' : 'unavailable'}</div>
+              <div>PDF export: {exportCapabilities.pdf ? 'ready' : 'unavailable'}</div>
+              <div>EPUB export: {exportCapabilities.epub ? 'ready' : 'unavailable'}</div>
             </div>
-            <div className="flex-1 bg-background rounded-xl shadow-inner border border-border overflow-hidden relative group">
-              <div className="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => navigator.clipboard.writeText(content)}
-                  className="bg-primary/10 hover:bg-primary/20 text-foreground text-xs px-2 py-1 rounded backdrop-blur-sm transition-colors border border-border"
-                >
-                  Copy
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (editorRef.current) {
-                      const markdown = editorRef.current.getMarkdown();
-                      // Markdownを一度JSONに変換してから参照形式でエクスポート
-                      const json = MarkdownTipTapConverter.markdownToTipTapJson(markdown);
-                      JsonToMarkdownConverter.downloadAsMarkdown(json, {
-                        referenceStyleLinks: true,
-                      });
-                    }
-                  }}
-                  className="bg-blue-500/10 hover:bg-blue-500/20 text-foreground text-xs px-2 py-1 rounded backdrop-blur-sm transition-colors border border-border"
-                  title="Download with reference-style links (文末リンク定義)"
-                >
-                  📥 Ref Links
-                </button>
-              </div>
-              <pre className="p-4 overflow-visible text-sm font-mono text-foreground leading-relaxed whitespace-pre-wrap">
-                {/* Display Markdown from editor's internal state to preserve reference link metadata */}
-                {editorRef.current ? editorRef.current.getMarkdown() : content}
-              </pre>
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="px-3 py-1.5 text-sm rounded border border-border bg-background"
+                onClick={refreshPendingFiles}
+              >
+                Refresh Pending
+              </button>
+              <button
+                type="button"
+                className="px-3 py-1.5 text-sm rounded border border-border bg-background"
+                onClick={finalizeImages}
+                disabled={isFinalizing}
+              >
+                {isFinalizing ? 'Finalizing...' : 'Finalize Images'}
+              </button>
+              <button
+                type="button"
+                className="px-3 py-1.5 text-sm rounded border border-border bg-background"
+                onClick={downloadAsciiDoc}
+              >
+                Download .adoc
+              </button>
+              <button
+                type="button"
+                className="px-3 py-1.5 text-sm rounded border border-border bg-background"
+                onClick={() =>
+                  navigator.clipboard.writeText(editorRef.current?.getAsciiDoc() ?? content)
+                }
+              >
+                Copy Source
+              </button>
             </div>
-          </div>
-        </div>
+
+            <div className="grid grid-cols-1 gap-2">
+              <button
+                type="button"
+                className="px-3 py-1.5 text-sm rounded border border-border bg-background disabled:opacity-50"
+                onClick={() => exportViaAsciidoctor('html')}
+                disabled={isExporting !== null}
+              >
+                {isExporting === 'html' ? 'Exporting HTML...' : 'Export HTML'}
+              </button>
+              <button
+                type="button"
+                className="px-3 py-1.5 text-sm rounded border border-border bg-background disabled:opacity-50"
+                onClick={() => exportViaAsciidoctor('pdf')}
+                disabled={isExporting !== null}
+              >
+                {isExporting === 'pdf' ? 'Exporting PDF...' : 'Export PDF'}
+              </button>
+              <button
+                type="button"
+                className="px-3 py-1.5 text-sm rounded border border-border bg-background disabled:opacity-50"
+                onClick={() => exportViaAsciidoctor('epub')}
+                disabled={isExporting !== null}
+              >
+                {isExporting === 'epub' ? 'Exporting EPUB...' : 'Export EPUB'}
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-500">{finalizeMessage}</p>
+            <p className="text-xs text-slate-500">{exportStatus}</p>
+
+            <pre className="text-sm leading-6 whitespace-pre-wrap rounded border border-border bg-slate-50/40 dark:bg-slate-800/40 p-3 max-h-[360px] overflow-auto">
+              {editorRef.current ? editorRef.current.getAsciiDoc() : content}
+            </pre>
+          </aside>
+        </section>
       </main>
     </div>
   );

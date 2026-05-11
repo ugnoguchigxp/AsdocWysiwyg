@@ -8,42 +8,42 @@ interface HeadingMenuProps {
   disabled?: boolean;
   onToggle: () => void;
   onClose: () => void;
-  onInsertMarkdown: (markdown: string) => void;
+  onInsertAsciiDoc: (asciidoc: string) => void;
   t: Translator;
 }
 
 const headingLevels = [
   {
     level: 1,
-    markdown: '# ',
+    asciidoc: '== ',
     className: 'text-4xl font-bold text-foreground',
     preview: 'H1',
     bgColor: 'bg-background hover:bg-accent',
   },
   {
     level: 2,
-    markdown: '## ',
+    asciidoc: '=== ',
     className: 'text-3xl font-bold text-foreground',
     preview: 'H2',
     bgColor: 'bg-background hover:bg-accent',
   },
   {
     level: 3,
-    markdown: '### ',
+    asciidoc: '==== ',
     className: 'text-2xl font-semibold text-foreground',
     preview: 'H3',
     bgColor: 'bg-background hover:bg-accent',
   },
   {
     level: 4,
-    markdown: '#### ',
+    asciidoc: '===== ',
     className: 'text-xl font-semibold text-foreground',
     preview: 'H4',
     bgColor: 'bg-background hover:bg-accent',
   },
   {
     level: 5,
-    markdown: '##### ',
+    asciidoc: '====== ',
     className: 'text-lg font-medium text-foreground',
     preview: 'H5',
     bgColor: 'bg-background hover:bg-accent',
@@ -55,7 +55,7 @@ export const HeadingMenu: React.FC<HeadingMenuProps> = ({
   disabled = false,
   onToggle,
   onClose,
-  onInsertMarkdown,
+  onInsertAsciiDoc,
   t,
 }) => (
   <div className="relative group">
@@ -116,7 +116,7 @@ export const HeadingMenu: React.FC<HeadingMenuProps> = ({
                   e.preventDefault();
                 }}
                 onClick={() => {
-                  onInsertMarkdown(heading.markdown);
+                  onInsertAsciiDoc(heading.asciidoc);
                   onClose();
                 }}
               >

@@ -59,20 +59,20 @@ describe('ImageToolbar', () => {
 
   it('renders all control buttons when visible', () => {
     renderToolbar(true);
-    expect(screen.getByTitle('markdown_editor.image_toolbar.align_left')).toBeDefined();
-    expect(screen.getByTitle('markdown_editor.image_toolbar.align_center')).toBeDefined();
-    expect(screen.getByTitle('markdown_editor.image_toolbar.align_right')).toBeDefined();
-    expect(screen.getByTitle('markdown_editor.image_toolbar.float_left')).toBeDefined();
-    expect(screen.getByTitle('markdown_editor.image_toolbar.float_right')).toBeDefined();
-    expect(screen.getByTitle('markdown_editor.image_toolbar.size_small')).toBeDefined();
-    expect(screen.getByTitle('markdown_editor.image_toolbar.size_medium')).toBeDefined();
-    expect(screen.getByTitle('markdown_editor.image_toolbar.size_large')).toBeDefined();
-    expect(screen.getByTitle('markdown_editor.image_toolbar.delete')).toBeDefined();
+    expect(screen.getByTitle('asciidoc_editor.image_toolbar.align_left')).toBeDefined();
+    expect(screen.getByTitle('asciidoc_editor.image_toolbar.align_center')).toBeDefined();
+    expect(screen.getByTitle('asciidoc_editor.image_toolbar.align_right')).toBeDefined();
+    expect(screen.getByTitle('asciidoc_editor.image_toolbar.float_left')).toBeDefined();
+    expect(screen.getByTitle('asciidoc_editor.image_toolbar.float_right')).toBeDefined();
+    expect(screen.getByTitle('asciidoc_editor.image_toolbar.size_small')).toBeDefined();
+    expect(screen.getByTitle('asciidoc_editor.image_toolbar.size_medium')).toBeDefined();
+    expect(screen.getByTitle('asciidoc_editor.image_toolbar.size_large')).toBeDefined();
+    expect(screen.getByTitle('asciidoc_editor.image_toolbar.delete')).toBeDefined();
   });
 
   it('calls setAlign when alignment button is clicked', () => {
     renderToolbar(true);
-    fireEvent.click(screen.getByTitle('markdown_editor.image_toolbar.align_left'));
+    fireEvent.click(screen.getByTitle('asciidoc_editor.image_toolbar.align_left'));
 
     expect(mockEditor.chain).toHaveBeenCalled();
     const chain = mockEditor.chain();
@@ -84,7 +84,7 @@ describe('ImageToolbar', () => {
 
   it('calls setFloat when float button is clicked', () => {
     renderToolbar(true);
-    fireEvent.click(screen.getByTitle('markdown_editor.image_toolbar.float_right'));
+    fireEvent.click(screen.getByTitle('asciidoc_editor.image_toolbar.float_right'));
 
     expect(mockEditor.chain).toHaveBeenCalled();
     const chain = mockEditor.chain();
@@ -94,7 +94,7 @@ describe('ImageToolbar', () => {
 
   it('calls setWidth with 150px when Small is clicked', () => {
     renderToolbar(true);
-    fireEvent.click(screen.getByTitle('markdown_editor.image_toolbar.size_small'));
+    fireEvent.click(screen.getByTitle('asciidoc_editor.image_toolbar.size_small'));
 
     expect(mockEditor.chain).toHaveBeenCalled();
     const chain = mockEditor.chain();
@@ -104,7 +104,7 @@ describe('ImageToolbar', () => {
 
   it('calls setWidth with auto when Medium is clicked', () => {
     renderToolbar(true);
-    fireEvent.click(screen.getByTitle('markdown_editor.image_toolbar.size_medium'));
+    fireEvent.click(screen.getByTitle('asciidoc_editor.image_toolbar.size_medium'));
 
     const focus = mockEditor.chain().focus();
     expect(focus.updateAttributes).toHaveBeenCalledWith('image', { width: 'auto' });
@@ -112,7 +112,7 @@ describe('ImageToolbar', () => {
 
   it('calls setWidth with 100% when Large is clicked', () => {
     renderToolbar(true);
-    fireEvent.click(screen.getByTitle('markdown_editor.image_toolbar.size_large'));
+    fireEvent.click(screen.getByTitle('asciidoc_editor.image_toolbar.size_large'));
 
     const focus = mockEditor.chain().focus();
     expect(focus.updateAttributes).toHaveBeenCalledWith('image', { width: '100%' });
@@ -120,7 +120,7 @@ describe('ImageToolbar', () => {
 
   it('calls deleteSelection when delete button is clicked', () => {
     renderToolbar(true);
-    fireEvent.click(screen.getByTitle('markdown_editor.image_toolbar.delete'));
+    fireEvent.click(screen.getByTitle('asciidoc_editor.image_toolbar.delete'));
 
     expect(mockEditor.chain).toHaveBeenCalled();
     const chain = mockEditor.chain();
@@ -138,13 +138,13 @@ describe('ImageToolbar', () => {
 
     renderToolbar(true);
 
-    const alignRightBtn = screen.getByTitle('markdown_editor.image_toolbar.align_right');
+    const alignRightBtn = screen.getByTitle('asciidoc_editor.image_toolbar.align_right');
     expect(alignRightBtn.className.split(' ')).toContain('bg-muted');
 
-    const largeBtn = screen.getByTitle('markdown_editor.image_toolbar.size_large');
+    const largeBtn = screen.getByTitle('asciidoc_editor.image_toolbar.size_large');
     expect(largeBtn.className.split(' ')).toContain('bg-muted');
 
-    const floatLeftBtn = screen.getByTitle('markdown_editor.image_toolbar.float_left');
+    const floatLeftBtn = screen.getByTitle('asciidoc_editor.image_toolbar.float_left');
     expect(floatLeftBtn.className.split(' ')).not.toContain('bg-muted');
   });
 });

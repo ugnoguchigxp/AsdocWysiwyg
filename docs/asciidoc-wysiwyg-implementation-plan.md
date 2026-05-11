@@ -2,7 +2,7 @@
 
 ## 目的
 
-`markdown-wysiwyg-editor` をベースに、保存形式を Markdown ではなく AsciiDoc にした React 向け WYSIWYG エディタ npm パッケージ `asdoc-wysiwyg` を実装する。
+`asdoc-wysiwyg-editor` をベースに、保存形式を Markdown ではなく AsciiDoc にした React 向け WYSIWYG エディタ npm パッケージ `asdoc-wysiwyg` を実装する。
 
 編集モデルは引き続き Tiptap / ProseMirror の JSON を正とし、AsciiDoc は入出力フォーマットとして扱う。公式レンダラーである Asciidoctor.js の HTML 出力をテスト oracle にして、独自変換が期待どおりの AsciiDoc 表現になっていることを検証する。
 
@@ -12,8 +12,8 @@
 
 現在のコードは次の構造になっている。
 
-- `src/components/MarkdownEditor.tsx`: 公開 editor component。現在は Markdown 入出力 API に結合している。
-- `src/hooks/useMarkdownEditor.ts`: Tiptap extensions、paste、update、selection を初期化する中心 hook。
+- `src/components/AsdocEditor.tsx`: 公開 editor component。現在は Markdown 入出力 API に結合している。
+- `src/hooks/useAsdocEditor.ts`: Tiptap extensions、paste、update、selection を初期化する中心 hook。
 - `src/converters/MarkdownTipTapConverter.ts`: Markdown 文字列から Tiptap JSON への import。
 - `src/converters/JsonToMarkdownConverter.ts`: Tiptap JSON から Markdown 文字列への export。
 - `src/converters/markdown/*`: Markdown 用 block / inline parser。
@@ -27,7 +27,7 @@ Tiptap editor と UI の大部分は AsciiDoc 版でも使える。主な差し�
 
 - npm package name は `asdoc-wysiwyg` とする。
 - project / repository / demo app の名称も `asdoc-wysiwyg` を基準に統一する。
-- Vite library name は `AsdocWysiwyg` とする。React component / TypeScript 型は読みやすさを優先し、`AsciiDocEditor` / `IAsciiDocEditorProps` / `IAsciiDocEditorRef` とする。
+- Vite library name は `AsdocWysiwyg` とする。React component / TypeScript 型は package / project 名に合わせ、`AsdocEditor` / `IAsdocEditorProps` / `IAsdocEditorRef` とする。
 - package 管理は `pnpm` に統一する。`packageManager` は `pnpm` を指し、lockfile は `pnpm-lock.yaml` を正とする。
 - Bun は runtime / script execution / build utility として維持する。package の add / remove / install / lockfile 更新には使わない。
 - formatter / linter は Biome に統一する。ESLint / Prettier は導入しない。
@@ -296,7 +296,7 @@ WYSIWYG 上では編集可能な pre-like block として表示し、export で�
 - `package-lock.json`
 - `bun.lock`
 - `biome.json`
-- `src/components/MarkdownEditor.tsx`
+- `src/components/AsdocEditor.tsx`
 
 作業:
 
@@ -304,7 +304,7 @@ WYSIWYG 上では編集可能な pre-like block として表示し、export で�
 - `pnpm-lock.yaml` を生成し、`package-lock.json` と `bun.lock` は削除する。
 - `@biomejs/biome` と `biome.json` を formatter / linter の正として維持する。
 - `verify` script を追加する。
-- 現行コピーの baseline として `typecheck` を通す。現時点で `src/components/MarkdownEditor.tsx` の image attrs spread が `TS2698` を起こすため、AsciiDoc 化の前に修正する。
+- 現行コピーの baseline として `typecheck` を通す。現時点で `src/components/AsdocEditor.tsx` の image attrs spread が `TS2698` を起こすため、AsciiDoc 化の前に修正する。
 
 合格条件:
 
@@ -333,8 +333,8 @@ pnpm run verify
 - project / demo / docs の表示名を `asdoc-wysiwyg` に統一する。
 - Vite library name を `AsdocWysiwyg` に変更する。
 - import alias を `asdoc-wysiwyg` に変更する。
-- `MarkdownEditor` を `AsciiDocEditor` に改名する。
-- `IMarkdownEditorProps` / `IMarkdownEditorRef` を `IAsciiDocEditorProps` / `IAsciiDocEditorRef` に改名する。
+- `MarkdownEditor` / `MarkdownToolbar` を `AsdocEditor` / `AsdocToolbar` に改名する。
+- `IAsdocEditorProps` / `IAsdocEditorRef` を公開型名として維持し、Markdown 由来の公開型名は残さない。
 - `value` / `onChange` は維持しつつ、説明を AsciiDoc content に変更する。
 - 後方互換用の `onMarkdownChange`, `getMarkdown`, `downloadFilename = document.md` は残さず削除する。
 - `downloadFilename` の default は `document.adoc` にする。
@@ -343,13 +343,13 @@ API 方針:
 
 - 残す: `value`, `onChange`, `editable`, `className`, `style`, `toolbarMode`, `enableImage`, `enableTable`, `enableCodeBlock`, `enableLink`, `publicImagePathPrefix`, `onContentChange`, `onSelectionChange`, `onEditorReady`, `onImageSourceSelect`, `supportedLanguages`, `showDownloadButton`, `downloadFilename`, `getPendingFiles`, `finalizeImages`
 - 追加する: `getAsciiDoc`
-- 削除する: `initialContent`, `onMarkdownChange`, `getMarkdown`, `MarkdownEditor` export, `MarkdownToolbar` export, `MarkdownSyntaxStatus` export, `JsonToMarkdownConverter` export, `MarkdownTipTapConverter` export, `MarkdownExportOptions`, `referenceStyleLinks`, `enableMermaid`, `mermaidLib`, Markdown paste / insertion public naming, deprecated `showToolbar`
+- 削除する: `initialContent`, `onMarkdownChange`, `getMarkdown`, Markdown 由来 component / converter export, `MarkdownExportOptions`, `referenceStyleLinks`, `enableMermaid`, `mermaidLib`, Markdown paste / insertion public naming, deprecated `showToolbar`
 - 内部実装で一時的に Markdown 名称のファイルが残る場合でも、公開 export と README からは削除する。
 
 初期 API:
 
 ```ts
-export interface IAsciiDocEditorProps {
+export interface IAsdocEditorProps {
   value?: string;
   onChange?: (asciidoc: string) => void;
   editable?: boolean;
@@ -372,7 +372,7 @@ export interface IAsciiDocEditorProps {
 ```
 
 ```ts
-export interface IAsciiDocEditorRef {
+export interface IAsdocEditorRef {
   getAsciiDoc: () => string;
   getPendingFiles: () => Map<string, File>;
   finalizeImages: (uploadFn: (file: File) => Promise<string>) => Promise<string>;
@@ -446,8 +446,8 @@ export interface IAsciiDocEditorRef {
 
 対象:
 
-- `src/hooks/useAsciiDocEditor.ts`
-- `src/hooks/useAsciiDocInsertion.ts`
+- `src/hooks/useAsdocEditor.ts`
+- `src/hooks/useAsdocInsertion.ts`
 - `src/extensions/AsciiDocPasteExtension.ts`
 - `src/extensions/AsciiDocShortcutsExtension.ts`
 - `src/utils/pasteHandler.ts`
@@ -474,9 +474,9 @@ NOTE:<space>   -> admonition NOTE
 
 対象:
 
-- `src/components/AsciiDocEditor.tsx`
-- `src/components/AsciiDocToolbar.tsx`
-- `src/components/AsciiDocSyntaxStatus.tsx`
+- `src/components/AsdocEditor.tsx`
+- `src/components/AsdocToolbar.tsx`
+- `src/components/AsdocSyntaxStatus.tsx`
 - `src/components/toolbar/DownloadMenu.tsx`
 - `src/components/ImagePicker.tsx`
 
@@ -562,7 +562,7 @@ input AsciiDoc
 
 ### Integration tests
 
-- `AsciiDocEditor` に `value` を渡すと WYSIWYG 表示される。
+- `AsdocEditor` に `value` を渡すと WYSIWYG 表示される。
 - ユーザー操作後に `onChange` が AsciiDoc を返す。
 - toolbar で heading/list/code/image/table/admonition が挿入できる。
 - image paste 後、`finalizeImages()` が blob URL を server URL に置換する。

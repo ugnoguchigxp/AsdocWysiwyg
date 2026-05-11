@@ -4,11 +4,11 @@
  * This component renders a toolbar that floats above the current text selection
  * in the editor, providing quick access to formatting options.
  */
-import React, { forwardRef } from 'react';
+import { forwardRef } from 'react';
 
 import type { Editor } from '@tiptap/react';
 
-import { MarkdownToolbar } from './MarkdownToolbar';
+import { AsdocToolbar } from './AsdocToolbar';
 
 export interface FloatingToolbarProps {
   /** TipTap editor instance */
@@ -17,8 +17,8 @@ export interface FloatingToolbarProps {
   visible: boolean;
   /** Position of the toolbar relative to editor container */
   position: { top: number; left: number };
-  /** Handler for inserting markdown */
-  onInsertMarkdown: (markdown: string, cursorOffset?: number) => void;
+  /** Handler for inserting AsciiDoc */
+  onInsertAsciiDoc: (asciidoc: string, cursorOffset?: number) => void;
   /** Currently selected text */
   selectedText?: string;
   /** Whether the editor is in editable mode */
@@ -26,9 +26,13 @@ export interface FloatingToolbarProps {
   /** Whether to show download button */
   showDownloadButton?: boolean;
   /** Handler for download action */
-  onDownloadAsMarkdown?: () => void;
+  onDownloadAsAsciiDoc?: () => void;
   /** Handler for image source selection */
   onImageSourceSelect?: (file: File) => string | Promise<string>;
+  enableImage?: boolean;
+  enableTable?: boolean;
+  enableCodeBlock?: boolean;
+  enableLink?: boolean;
 }
 
 /**
@@ -42,12 +46,16 @@ export const FloatingToolbar = forwardRef<HTMLDivElement, FloatingToolbarProps>(
       editor,
       visible,
       position,
-      onInsertMarkdown,
+      onInsertAsciiDoc,
       selectedText = '',
       editable,
       showDownloadButton = false,
-      onDownloadAsMarkdown,
+      onDownloadAsAsciiDoc,
       onImageSourceSelect,
+      enableImage = true,
+      enableTable = true,
+      enableCodeBlock = true,
+      enableLink = true,
     },
     ref,
   ) => {
@@ -75,16 +83,20 @@ export const FloatingToolbar = forwardRef<HTMLDivElement, FloatingToolbarProps>(
         }}
       >
         <div className="bg-popover border border-border rounded-ui shadow-lg p-ui-y">
-          <MarkdownToolbar
-            onInsertMarkdown={onInsertMarkdown}
+          <AsdocToolbar
+            onInsertAsciiDoc={onInsertAsciiDoc}
             selectedText={selectedText}
             disabled={!editable}
             editor={editor}
             showDownloadButton={showDownloadButton}
-            onDownloadAsMarkdown={onDownloadAsMarkdown}
+            onDownloadAsAsciiDoc={onDownloadAsAsciiDoc}
             onImageSourceSelect={onImageSourceSelect}
             isFloating={true}
             hasTextSelection={hasTextSelection}
+            enableImage={enableImage}
+            enableTable={enableTable}
+            enableCodeBlock={enableCodeBlock}
+            enableLink={enableLink}
           />
         </div>
       </div>

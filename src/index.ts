@@ -1,14 +1,14 @@
 /**
- * Markdown WYSIWYG Editor
+ * asdoc-wysiwyg
  * Main entry point
  */
 
 // Styles
 
 // Main components
-export { MarkdownEditor } from './components/MarkdownEditor';
-export { MarkdownToolbar } from './components/MarkdownToolbar';
-export { MarkdownSyntaxStatus } from './components/MarkdownSyntaxStatus';
+export { AsdocEditor } from './components/AsdocEditor';
+export { AsdocToolbar } from './components/AsdocToolbar';
+export { AsdocSyntaxStatus } from './components/AsdocSyntaxStatus';
 export { LinkContextMenu } from './components/LinkContextMenu';
 export { TableContextMenu } from './components/TableContextMenu';
 export { TableToolbar } from './components/TableToolbar';
@@ -16,15 +16,11 @@ export { TableEdgeControls } from './components/TableEdgeControls';
 export { EmojiPicker } from './components/EmojiPicker';
 export { ImagePicker } from './components/ImagePicker';
 
-// Converters
-export { default as JsonToMarkdownConverter } from './converters/JsonToMarkdownConverter';
-export type { MarkdownExportOptions } from './converters/JsonToMarkdownConverter';
-export { MarkdownTipTapConverter } from './converters/MarkdownTipTapConverter';
-export { StaticHtmlGenerator, type SsgOptions } from './converters/StaticHtmlGenerator';
-
 // Extensions
+export { AdmonitionExtension } from './extensions/AdmonitionExtension';
 export { CustomCodeBlock } from './extensions/CustomCodeBlock';
 export { CodeBlockNodeView } from './extensions/CodeBlockNodeView';
+export { RawAsciiDocBlockExtension } from './extensions/RawAsciiDocBlockExtension';
 export { TableForceExtension } from './extensions/TableForceExtension';
 export { TableHoverExtension } from './extensions/TableHoverExtension';
 export { TableResizeEnhancement } from './extensions/TableResizeEnhancement';
@@ -42,7 +38,7 @@ export { SelectionUtils } from './utils/selectionUtils';
 
 // Types
 export type {
-  IMarkdownEditorProps,
+  IAsdocEditorProps,
   ILanguageOption,
   ISelectionInfo,
   I18nKey,
@@ -50,8 +46,9 @@ export type {
   EmojiCategory,
   IEmojiCategoryMeta,
   ToolbarMode,
-  IMarkdownEditorRef,
+  IAsdocEditorRef,
 } from './types/index';
+export type { AsciiDocIncludeResolver, AsciiDocToTipTapOptions } from './types/asciidoc';
 
 export { I18N_KEYS } from './types/index';
 

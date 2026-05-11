@@ -1,5 +1,5 @@
 /**
- * Markdown WYSIWYG Editor - Theme Variables
+ * AsciiDoc WYSIWYG Editor - Theme Variables
  *
  * This file provides shadcn-compatible CSS variables for theming.
  * Import this file in your Tailwind v4 CSS to get default light/dark mode support.
@@ -8,8 +8,8 @@
  *
  * Usage in your index.css:
  *   @import "tailwindcss";
- *   @source "./node_modules/markdown-wysiwyg-editor/dist/*.js";
- *   @import "markdown-wysiwyg-editor/theme.css";
+ *   @source "./node_modules/asdoc-wysiwyg/dist/*.js";
+ *   @import "asdoc-wysiwyg/theme.css";
  */
 
 @layer base {

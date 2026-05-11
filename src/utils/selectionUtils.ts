@@ -16,9 +16,9 @@ export class SelectionUtils {
     // Intentionally empty.
   }
   /**
-   * 現在の選択範囲からMarkdown構文情報を抽出
+   * 現在の選択範囲からAsciiDoc構文情報を抽出
    */
-  static getSelectionMarkdownSyntax(editor: Editor | null): ISelectionInfo | null {
+  static getSelectionAsciiDocSyntax(editor: Editor | null): ISelectionInfo | null {
     if (!editor) {
       return null;
     }
@@ -33,7 +33,7 @@ export class SelectionUtils {
       // カーソル位置のみで選択なし - ノード情報だけ表示
       const $from = selection.$from;
       const node = $from.parent;
-      const nodeInfo = SelectionUtils.getNodeMarkdownInfo(node, '', [...$from.marks()]);
+      const nodeInfo = SelectionUtils.getNodeAsciiDocInfo(node, '', [...$from.marks()]);
       return nodeInfo;
     }
 
@@ -45,18 +45,18 @@ export class SelectionUtils {
     const $from = selection.$from;
     const node = $from.parent;
 
-    return SelectionUtils.getNodeMarkdownInfo(node, selectedText, [...$from.marks()]);
+    return SelectionUtils.getNodeAsciiDocInfo(node, selectedText, [...$from.marks()]);
   }
 
   /**
-   * ノード情報からMarkdown構文を生成
+   * ノード情報からAsciiDoc構文を生成
    */
-  private static getNodeMarkdownInfo(
+  private static getNodeAsciiDocInfo(
     node: NodeLike,
     selectedText: string,
     marks: MarkLike[],
   ): ISelectionInfo {
-    let markdownSyntax = selectedText || 'カーソル位置';
+    let asciidocSyntax = selectedText || 'カーソル位置';
     const nodeType = node.type.name;
     const markNames: string[] = [];
 
@@ -65,11 +65,11 @@ export class SelectionUtils {
       case 'heading': {
         const levelAttr = node.attrs?.level;
         const level = typeof levelAttr === 'number' ? levelAttr : 1;
-        const prefix = '#'.repeat(level);
+        const prefix = '='.repeat(level + 1);
         if (selectedText) {
-          markdownSyntax = `${prefix} ${selectedText}`;
+          asciidocSyntax = `${prefix} ${selectedText}`;
         } else {
-          markdownSyntax = `${prefix} (ヘッダー${level})`;
+          asciidocSyntax = `${prefix} (ヘッダー${level})`;
         }
         markNames.push(`H${level}`);
         break;
@@ -77,35 +77,36 @@ export class SelectionUtils {
       case 'codeBlock': {
         const languageAttr = node.attrs?.language;
         const language = typeof languageAttr === 'string' ? languageAttr : '';
+        const sourceLine = language ? `[source,${language}]` : '[source]';
         if (selectedText) {
-          markdownSyntax = `\`\`\`${language}\n${selectedText}\n\`\`\``;
+          asciidocSyntax = `${sourceLine}\n----\n${selectedText}\n----`;
         } else {
-          markdownSyntax = `\`\`\`${language}\n(コードブロック)\n\`\`\``;
+          asciidocSyntax = `${sourceLine}\n----\n(コードブロック)\n----`;
         }
         markNames.push('Code Block');
         break;
       }
       case 'blockquote': {
         if (selectedText) {
-          markdownSyntax = `> ${selectedText}`;
+          asciidocSyntax = `____\n${selectedText}\n____`;
         } else {
-          markdownSyntax = '> (引用)';
+          asciidocSyntax = '____\n(引用)\n____';
         }
         markNames.push('Blockquote');
         break;
       }
       case 'listItem': {
         if (selectedText) {
-          markdownSyntax = `- ${selectedText}`;
+          asciidocSyntax = `* ${selectedText}`;
         } else {
-          markdownSyntax = '- (リスト項目)';
+          asciidocSyntax = '* (リスト項目)';
         }
         markNames.push('List Item');
         break;
       }
       case 'paragraph': {
         if (!selectedText) {
-          markdownSyntax = '(段落)';
+          asciidocSyntax = '(段落)';
         }
         markNames.push('Paragraph');
         break;
@@ -120,44 +121,44 @@ export class SelectionUtils {
         case 'bold':
         case 'strong':
           if (selectedText) {
-            markdownSyntax = `**${markdownSyntax}**`;
+            asciidocSyntax = `*${asciidocSyntax}*`;
           } else {
-            markdownSyntax = '**太字**';
+            asciidocSyntax = '*太字*';
           }
           markNames.push('Bold');
           break;
         case 'italic':
         case 'em':
           if (selectedText) {
-            markdownSyntax = `*${markdownSyntax}*`;
+            asciidocSyntax = `_${asciidocSyntax}_`;
           } else {
-            markdownSyntax = '*斜体*';
+            asciidocSyntax = '_斜体_';
           }
           markNames.push('Italic');
           break;
         case 'code':
           if (selectedText) {
-            markdownSyntax = `\`${markdownSyntax}\``;
+            asciidocSyntax = `+${asciidocSyntax}+`;
           } else {
-            markdownSyntax = '`インラインコード`';
+            asciidocSyntax = '+インラインコード+';
           }
           markNames.push('Inline Code');
           break;
         case 'link': {
           const href = typeof mark.attrs?.href === 'string' ? mark.attrs.href : '';
           if (selectedText) {
-            markdownSyntax = `[${markdownSyntax}](${href})`;
+            asciidocSyntax = `link:${href}[${asciidocSyntax}]`;
           } else {
-            markdownSyntax = `[リンク](${href})`;
+            asciidocSyntax = `link:${href}[リンク]`;
           }
           markNames.push('Link');
           break;
         }
         case 'strike':
           if (selectedText) {
-            markdownSyntax = `~~${markdownSyntax}~~`;
+            asciidocSyntax = `[line-through]#${asciidocSyntax}#`;
           } else {
-            markdownSyntax = '~~取り消し線~~';
+            asciidocSyntax = '[line-through]#取り消し線#';
           }
           markNames.push('Strikethrough');
           break;
@@ -166,7 +167,7 @@ export class SelectionUtils {
 
     const result = {
       selectedText: selectedText || '',
-      markdownSyntax,
+      asciidocSyntax,
       nodeType,
       marks: markNames,
     };

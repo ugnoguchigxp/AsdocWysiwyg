@@ -8,7 +8,7 @@ interface DownloadMenuProps {
   disabled?: boolean;
   onToggle: () => void;
   onClose: () => void;
-  onDownloadAsMarkdown: () => void;
+  onDownloadAsAsciiDoc: () => void;
   t: Translator;
 }
 
@@ -17,7 +17,7 @@ export const DownloadMenu: React.FC<DownloadMenuProps> = ({
   disabled = false,
   onToggle,
   onClose,
-  onDownloadAsMarkdown,
+  onDownloadAsAsciiDoc,
   t,
 }) => (
   <div className="relative group">
@@ -84,7 +84,7 @@ export const DownloadMenu: React.FC<DownloadMenuProps> = ({
                 e.preventDefault();
               }}
               onClick={() => {
-                onDownloadAsMarkdown();
+                onDownloadAsAsciiDoc();
                 onClose();
               }}
               className="w-full text-left px-ui-x py-ui-y transition-all duration-150 border-l-4 border-transparent bg-popover text-popover-foreground hover:bg-accent"
@@ -95,10 +95,10 @@ export const DownloadMenu: React.FC<DownloadMenuProps> = ({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium text-popover-foreground">
-                    {t(I18N_KEYS.markdownFile)}
+                    {t(I18N_KEYS.asciidocFile)}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    {t(I18N_KEYS.saveAsMarkdownFile)}
+                    {t(I18N_KEYS.saveAsAsciiDocFile)}
                   </div>
                 </div>
               </div>

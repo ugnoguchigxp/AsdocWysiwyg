@@ -1,13 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MarkdownTipTapConverter } from '../../src/converters/MarkdownTipTapConverter';
+import { AsciiDocTipTapConverter } from '../../src/converters/AsciiDocTipTapConverter';
 import type { ExtendedEditor } from '../../src/types/editor';
 import type { ILogger } from '../../src/utils/logger';
-import { handleMarkdownPaste } from '../../src/utils/pasteHandler';
+import { handleAsciiDocPaste } from '../../src/utils/pasteHandler';
 
-// Mock MarkdownTipTapConverter
-vi.mock('../../src/converters/MarkdownTipTapConverter', () => ({
-  MarkdownTipTapConverter: {
-    processMarkdownInSmallChunksWithRender: vi.fn(),
+vi.mock('../../src/converters/AsciiDocTipTapConverter', () => ({
+  AsciiDocTipTapConverter: {
+    asciidocToTipTapJson: vi.fn(),
   },
 }));
 
@@ -60,10 +59,10 @@ describe('pasteHandler', () => {
     vi.clearAllMocks();
   });
 
-  describe('handleMarkdownPaste', () => {
+  describe('handleAsciiDocPaste', () => {
     it('should insert plain text immediately', async () => {
       const plainText = 'Hello World';
-      await handleMarkdownPaste({
+      await handleAsciiDocPaste({
         editor: mockEditor as unknown as ExtendedEditor,
         plainText,
         logger: mockLogger as unknown as ILogger,
@@ -83,7 +82,7 @@ describe('pasteHandler', () => {
 
     it('should skip processing if text is too large', async () => {
       const plainText = 'Large Text'.repeat(100);
-      await handleMarkdownPaste({
+      await handleAsciiDocPaste({
         editor: mockEditor as unknown as ExtendedEditor,
         plainText,
         logger: mockLogger as unknown as ILogger,
@@ -93,11 +92,11 @@ describe('pasteHandler', () => {
       });
 
       expect(mockLogger.info).toHaveBeenCalledWith(expect.stringContaining('Large text detected'));
-      expect(MarkdownTipTapConverter.processMarkdownInSmallChunksWithRender).not.toHaveBeenCalled();
+      expect(AsciiDocTipTapConverter.asciidocToTipTapJson).not.toHaveBeenCalled();
     });
 
-    it('should process markdown if text is within threshold', async () => {
-      const plainText = '# Heading';
+    it('should process asciidoc if text is within threshold', async () => {
+      const plainText = '== Heading';
 
       // Simulate selection moving forward after insert
       const initialFrom = 100;
@@ -107,7 +106,12 @@ describe('pasteHandler', () => {
         mockEditor.state.selection.from = initialFrom + plainText.length;
       });
 
-      await handleMarkdownPaste({
+      vi.mocked(AsciiDocTipTapConverter.asciidocToTipTapJson).mockResolvedValueOnce({
+        type: 'doc',
+        content: [{ type: 'heading', attrs: { level: 1 }, content: [] }],
+      });
+
+      await handleAsciiDocPaste({
         editor: mockEditor as unknown as ExtendedEditor,
         plainText,
         logger: mockLogger as unknown as ILogger,
@@ -122,12 +126,18 @@ describe('pasteHandler', () => {
         from: initialFrom,
         to: initialFrom + plainText.length,
       });
-      expect(MarkdownTipTapConverter.processMarkdownInSmallChunksWithRender).toHaveBeenCalled();
+      expect(AsciiDocTipTapConverter.asciidocToTipTapJson).toHaveBeenCalledWith(
+        plainText,
+        undefined,
+      );
+      expect(mockEditor.commands.insertContent).toHaveBeenLastCalledWith([
+        { type: 'heading', attrs: { level: 1 }, content: [] },
+      ]);
       expect(setIsProcessing).toHaveBeenCalledWith(false);
     });
 
     it('should NOT process if nothing was inserted (invalid range)', async () => {
-      const plainText = '# Heading';
+      const plainText = '== Heading';
 
       // Simulate NO selection movement (insert failed or empty)
       const initialFrom = 100;
@@ -137,7 +147,7 @@ describe('pasteHandler', () => {
         // selection.from stays 100
       });
 
-      await handleMarkdownPaste({
+      await handleAsciiDocPaste({
         editor: mockEditor as unknown as ExtendedEditor,
         plainText,
         logger: mockLogger as unknown as ILogger,
@@ -149,13 +159,12 @@ describe('pasteHandler', () => {
       expect(setIsProcessing).toHaveBeenCalledWith(true);
       expect(mockLogger.warn).toHaveBeenCalledWith(expect.stringContaining('Nothing inserted'));
       expect(mockEditor.commands.deleteRange).not.toHaveBeenCalled();
-      expect(MarkdownTipTapConverter.processMarkdownInSmallChunksWithRender).not.toHaveBeenCalled(); // Should assume processing completes safely but loops skipped?
-      // Actually code calls setIsProcessing(false) in finally
+      expect(AsciiDocTipTapConverter.asciidocToTipTapJson).not.toHaveBeenCalled();
       expect(setIsProcessing).toHaveBeenCalledWith(false);
     });
 
     it('should handle errors during processing', async () => {
-      const plainText = '# Heading';
+      const plainText = '== Heading';
       const error = new Error('Processing failed');
 
       // Simulate valid insert
@@ -165,11 +174,9 @@ describe('pasteHandler', () => {
         mockEditor.state.selection.from = initialFrom + plainText.length;
       });
 
-      vi.mocked(
-        MarkdownTipTapConverter.processMarkdownInSmallChunksWithRender,
-      ).mockRejectedValueOnce(error);
+      vi.mocked(AsciiDocTipTapConverter.asciidocToTipTapJson).mockRejectedValueOnce(error);
 
-      await handleMarkdownPaste({
+      await handleAsciiDocPaste({
         editor: mockEditor as unknown as ExtendedEditor,
         plainText,
         logger: mockLogger as unknown as ILogger,
@@ -179,12 +186,11 @@ describe('pasteHandler', () => {
       });
 
       expect(mockLogger.warn).toHaveBeenCalledWith(
-        expect.stringContaining('Sequential rendering failed'),
+        expect.stringContaining('AsciiDoc paste conversion failed'),
         error,
       );
-      // Should restore plain text at ORIGINAL startPos
       expect(mockEditor.commands.setTextSelection).toHaveBeenCalledWith(initialFrom);
-      expect(mockEditor.commands.insertContent).toHaveBeenCalledTimes(2); // Initial + Restore
+      expect(mockEditor.commands.insertContent).toHaveBeenCalledTimes(2);
     });
   });
 });

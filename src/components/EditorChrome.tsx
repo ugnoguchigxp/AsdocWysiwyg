@@ -5,8 +5,8 @@ import { useI18n } from '../i18n/I18nContext';
 import { I18N_KEYS, type ToolbarMode } from '../types/index';
 import type { ISelectionInfo } from '../utils/selectionUtils';
 
-import { MarkdownSyntaxStatus } from './MarkdownSyntaxStatus';
-import { MarkdownToolbar } from './MarkdownToolbar';
+import { AsdocSyntaxStatus } from './AsdocSyntaxStatus';
+import { AsdocToolbar } from './AsdocToolbar';
 
 interface EditorChromeProps {
   editor: Editor;
@@ -16,9 +16,13 @@ interface EditorChromeProps {
   effectiveShowSyntaxStatus: boolean;
   effectiveShowPasteDebug: boolean;
   showDownloadButton: boolean;
-  onDownloadAsMarkdown: () => void;
-  onInsertMarkdown: (markdown: string, cursorOffset?: number) => void;
+  onDownloadAsAsciiDoc: () => void;
+  onInsertAsciiDoc: (asciidoc: string, cursorOffset?: number) => void;
   onImageSourceSelect?: (file: File) => string | Promise<string>;
+  enableImage?: boolean;
+  enableTable?: boolean;
+  enableCodeBlock?: boolean;
+  enableLink?: boolean;
   pasteEvents: Array<{
     timestamp: number;
     type: string;
@@ -37,9 +41,13 @@ export const EditorChrome: React.FC<EditorChromeProps> = ({
   effectiveShowSyntaxStatus,
   effectiveShowPasteDebug,
   showDownloadButton,
-  onDownloadAsMarkdown,
-  onInsertMarkdown,
+  onDownloadAsAsciiDoc,
+  onInsertAsciiDoc,
   onImageSourceSelect,
+  enableImage = true,
+  enableTable = true,
+  enableCodeBlock = true,
+  enableLink = true,
   pasteEvents,
   onClearPasteEvents,
   children,
@@ -50,16 +58,20 @@ export const EditorChrome: React.FC<EditorChromeProps> = ({
     <>
       {toolbarMode === 'fixed' && (
         <div className="border-b p-ui-y rounded-t-ui transition-colors duration-200 bg-popover border-border overflow-visible">
-          <MarkdownToolbar
-            onInsertMarkdown={onInsertMarkdown}
+          <AsdocToolbar
+            onInsertAsciiDoc={onInsertAsciiDoc}
             onImageSourceSelect={onImageSourceSelect}
             selectedText={selectionInfo?.selectedText || ''}
             disabled={!editable}
             editor={editor}
             showDownloadButton={showDownloadButton}
-            onDownloadAsMarkdown={onDownloadAsMarkdown}
+            onDownloadAsAsciiDoc={onDownloadAsAsciiDoc}
             isFloating={false}
             hasTextSelection={(selectionInfo?.selectedText?.trim().length ?? 0) > 0}
+            enableImage={enableImage}
+            enableTable={enableTable}
+            enableCodeBlock={enableCodeBlock}
+            enableLink={enableLink}
           />
         </div>
       )}
@@ -67,7 +79,7 @@ export const EditorChrome: React.FC<EditorChromeProps> = ({
       {children}
 
       {effectiveShowSyntaxStatus && (
-        <MarkdownSyntaxStatus selectionInfo={selectionInfo} className="rounded-b-ui" />
+        <AsdocSyntaxStatus selectionInfo={selectionInfo} className="rounded-b-ui" />
       )}
 
       {effectiveShowPasteDebug && (

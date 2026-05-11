@@ -2,7 +2,7 @@
 
 @import "../../src/index.css";
 /* In a real project using npm, you would use:
- * @import "markdown-wysiwyg-editor/style.css"; 
+ * @import "asdoc-wysiwyg/style.css"; 
  */
 
 /* Scan package source for Tailwind classes */
@@ -12,7 +12,7 @@
 /* Import package theme (provides shadcn variables) */
 @import "../../src/theme.css";
 /* In a real project using npm, you would use: 
- * @import "markdown-wysiwyg-editor/theme.css"; 
+ * @import "asdoc-wysiwyg/theme.css"; 
  */
 
 @theme {

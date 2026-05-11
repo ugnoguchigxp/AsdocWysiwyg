@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { I18N_KEYS } from '../types';
 
 interface ImagePickerProps {
-  onInsertMarkdown: (markdown: string) => void;
+  onInsertAsciiDoc: (asciidoc: string) => void;
   onClose: () => void;
   onImageSourceSelect?: (file: File) => string | Promise<string>;
   disabled?: boolean;
@@ -12,7 +12,7 @@ interface ImagePickerProps {
 }
 
 export const ImagePicker: React.FC<ImagePickerProps> = ({
-  onInsertMarkdown,
+  onInsertAsciiDoc,
   onClose,
   onImageSourceSelect,
   disabled = false,
@@ -52,8 +52,8 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
     const trimmedUrl = url.trim();
     if (!trimmedUrl) return;
 
-    const markdown = `![${alt}](${trimmedUrl})`;
-    onInsertMarkdown(markdown);
+    const asciidoc = `image::${trimmedUrl}[${alt}]`;
+    onInsertAsciiDoc(asciidoc);
     onClose();
   };
 
@@ -64,8 +64,8 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
     setIsUploading(true);
     try {
       const result = await onImageSourceSelect(file);
-      const markdown = `![${alt}](${result})`;
-      onInsertMarkdown(markdown);
+      const asciidoc = `image::${result}[${alt}]`;
+      onInsertAsciiDoc(asciidoc);
       onClose();
     } catch (error) {
       console.error('Failed to select image source:', error);

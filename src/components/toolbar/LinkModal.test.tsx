@@ -4,12 +4,12 @@ import { I18N_KEYS } from '../../types/index';
 import { LinkModal } from './LinkModal';
 
 describe('LinkModal', () => {
-  let onInsertMarkdown: ReturnType<typeof vi.fn>;
+  let onInsertAsciiDoc: ReturnType<typeof vi.fn>;
   let onClose: ReturnType<typeof vi.fn>;
   const t = (key: string) => key;
 
   beforeEach(() => {
-    onInsertMarkdown = vi.fn();
+    onInsertAsciiDoc = vi.fn();
     onClose = vi.fn();
     cleanup();
   });
@@ -19,7 +19,7 @@ describe('LinkModal', () => {
       <LinkModal
         isOpen={false}
         selectedText="Example"
-        onInsertMarkdown={onInsertMarkdown}
+        onInsertAsciiDoc={onInsertAsciiDoc}
         onClose={onClose}
         t={t}
       />,
@@ -33,7 +33,7 @@ describe('LinkModal', () => {
       <LinkModal
         isOpen
         selectedText="Example"
-        onInsertMarkdown={onInsertMarkdown}
+        onInsertAsciiDoc={onInsertAsciiDoc}
         onClose={onClose}
         t={t}
       />,
@@ -51,7 +51,7 @@ describe('LinkModal', () => {
       <LinkModal
         isOpen
         selectedText="Example"
-        onInsertMarkdown={onInsertMarkdown}
+        onInsertAsciiDoc={onInsertAsciiDoc}
         onClose={onClose}
         t={t}
       />,
@@ -66,7 +66,7 @@ describe('LinkModal', () => {
       <LinkModal
         isOpen
         selectedText="Example"
-        onInsertMarkdown={onInsertMarkdown}
+        onInsertAsciiDoc={onInsertAsciiDoc}
         onClose={onClose}
         t={t}
       />,
@@ -76,12 +76,12 @@ describe('LinkModal', () => {
     expect(urlInput.value).toBe('');
   });
 
-  it('calls onInsertMarkdown with correct markdown and closes on submit', () => {
+  it('calls onInsertAsciiDoc with correct asciidoc macro and closes on submit', () => {
     render(
       <LinkModal
         isOpen
         selectedText="Example"
-        onInsertMarkdown={onInsertMarkdown}
+        onInsertAsciiDoc={onInsertAsciiDoc}
         onClose={onClose}
         t={t}
       />,
@@ -93,7 +93,7 @@ describe('LinkModal', () => {
     const insertButton = screen.getByText(I18N_KEYS.insert);
     fireEvent.click(insertButton);
 
-    expect(onInsertMarkdown).toHaveBeenCalledWith('[Example](https://example.com)');
+    expect(onInsertAsciiDoc).toHaveBeenCalledWith('link:https://example.com[Example]');
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -102,7 +102,7 @@ describe('LinkModal', () => {
       <LinkModal
         isOpen
         selectedText="Example"
-        onInsertMarkdown={onInsertMarkdown}
+        onInsertAsciiDoc={onInsertAsciiDoc}
         onClose={onClose}
         t={t}
       />,
@@ -117,7 +117,7 @@ describe('LinkModal', () => {
       <LinkModal
         isOpen
         selectedText="Example"
-        onInsertMarkdown={onInsertMarkdown}
+        onInsertAsciiDoc={onInsertAsciiDoc}
         onClose={onClose}
         t={t}
       />,
@@ -127,7 +127,7 @@ describe('LinkModal', () => {
     fireEvent.click(cancelButton);
 
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onInsertMarkdown).not.toHaveBeenCalled();
+    expect(onInsertAsciiDoc).not.toHaveBeenCalled();
   });
 
   it('submits when Enter key is pressed in URL input', () => {
@@ -135,7 +135,7 @@ describe('LinkModal', () => {
       <LinkModal
         isOpen
         selectedText="Example"
-        onInsertMarkdown={onInsertMarkdown}
+        onInsertAsciiDoc={onInsertAsciiDoc}
         onClose={onClose}
         t={t}
       />,
@@ -145,7 +145,7 @@ describe('LinkModal', () => {
     fireEvent.change(urlInput, { target: { value: 'https://example.com' } });
     fireEvent.keyDown(urlInput, { key: 'Enter' });
 
-    expect(onInsertMarkdown).toHaveBeenCalledWith('[Example](https://example.com)');
+    expect(onInsertAsciiDoc).toHaveBeenCalledWith('link:https://example.com[Example]');
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -154,7 +154,7 @@ describe('LinkModal', () => {
       <LinkModal
         isOpen
         selectedText="Example"
-        onInsertMarkdown={onInsertMarkdown}
+        onInsertAsciiDoc={onInsertAsciiDoc}
         onClose={onClose}
         t={t}
       />,
@@ -163,7 +163,7 @@ describe('LinkModal', () => {
     const urlInput = screen.getByLabelText(I18N_KEYS.link.url);
     fireEvent.keyDown(urlInput, { key: 'Enter' });
 
-    expect(onInsertMarkdown).not.toHaveBeenCalled();
+    expect(onInsertAsciiDoc).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
   });
 
@@ -172,7 +172,7 @@ describe('LinkModal', () => {
       <LinkModal
         isOpen
         selectedText="Example"
-        onInsertMarkdown={onInsertMarkdown}
+        onInsertAsciiDoc={onInsertAsciiDoc}
         onClose={onClose}
         t={t}
       />,

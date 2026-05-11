@@ -19,5 +19,4 @@ export const SUPPORTED_LANGUAGES = [
   { value: 'go', label: 'Go' },
   { value: 'rust', label: 'Rust' },
   { value: 'php', label: 'PHP' },
-  { value: 'mermaid', label: 'Mermaid' },
 ];

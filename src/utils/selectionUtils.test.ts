@@ -45,12 +45,12 @@ const createMockEditor = (
 };
 
 describe('SelectionUtils', () => {
-  describe('getSelectionMarkdownSyntax', () => {
+  describe('getSelectionAsciiDocSyntax', () => {
     it('should return node info if selection is empty (cursor position)', () => {
       const editor = createMockEditor({ from: 0, to: 0, empty: true }) as unknown as Editor;
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info).not.toBeNull();
-      expect(info?.markdownSyntax).toBe('(段落)');
+      expect(info?.asciidocSyntax).toBe('(段落)');
     });
 
     it('should return plain text for simple selection', () => {
@@ -58,8 +58,8 @@ describe('SelectionUtils', () => {
         { from: 0, to: 5, empty: false },
         'Hello',
       ) as unknown as Editor;
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
-      expect(info?.markdownSyntax).toBe('Hello');
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
+      expect(info?.asciidocSyntax).toBe('Hello');
       expect(info?.selectedText).toBe('Hello');
     });
 
@@ -71,7 +71,7 @@ describe('SelectionUtils', () => {
         marks,
       ) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('Bold');
     });
 
@@ -81,9 +81,9 @@ describe('SelectionUtils', () => {
         attrs: {},
       }) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('Blockquote');
-      expect(info?.markdownSyntax).toContain('> Quote');
+      expect(info?.asciidocSyntax).toContain('____\nQuote\n____');
     });
 
     it('should handle listItem selection', () => {
@@ -92,9 +92,9 @@ describe('SelectionUtils', () => {
         attrs: {},
       }) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('List Item');
-      expect(info?.markdownSyntax).toContain('- Item');
+      expect(info?.asciidocSyntax).toContain('* Item');
     });
 
     it('should handle codeBlock selection', () => {
@@ -103,9 +103,9 @@ describe('SelectionUtils', () => {
         attrs: { language: 'js' },
       }) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('Code Block');
-      expect(info?.markdownSyntax).toContain('```js');
+      expect(info?.asciidocSyntax).toContain('[source,js]\n----');
     });
 
     it('should handle link mark', () => {
@@ -116,19 +116,19 @@ describe('SelectionUtils', () => {
         marks,
       ) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('Link');
-      expect(info?.markdownSyntax).toBe('[Link](http://example.com)');
+      expect(info?.asciidocSyntax).toBe('link:http://example.com[Link]');
     });
 
     it('should return null for empty text with selection', () => {
       const editor = createMockEditor({ from: 0, to: 5, empty: false }, '   ') as unknown as Editor;
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info).toBe(null);
     });
 
     it('should return null for null editor', () => {
-      const info = SelectionUtils.getSelectionMarkdownSyntax(null);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(null);
       expect(info).toBe(null);
     });
 
@@ -140,9 +140,9 @@ describe('SelectionUtils', () => {
         marks,
       ) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('Italic');
-      expect(info?.markdownSyntax).toBe('*Text*');
+      expect(info?.asciidocSyntax).toBe('_Text_');
     });
 
     it('should handle inline code mark', () => {
@@ -153,9 +153,9 @@ describe('SelectionUtils', () => {
         marks,
       ) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('Inline Code');
-      expect(info?.markdownSyntax).toBe('`code`');
+      expect(info?.asciidocSyntax).toBe('+code+');
     });
 
     it('should handle strikethrough mark', () => {
@@ -166,9 +166,9 @@ describe('SelectionUtils', () => {
         marks,
       ) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('Strikethrough');
-      expect(info?.markdownSyntax).toBe('~~Text~~');
+      expect(info?.asciidocSyntax).toBe('[line-through]#Text#');
     });
 
     it('should handle strikethrough mark at cursor position', () => {
@@ -179,9 +179,9 @@ describe('SelectionUtils', () => {
         marks,
       ) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('Strikethrough');
-      expect(info?.markdownSyntax).toBe('~~取り消し線~~');
+      expect(info?.asciidocSyntax).toBe('[line-through]#取り消し線#');
     });
 
     it('should handle inline code mark at cursor position', () => {
@@ -192,9 +192,9 @@ describe('SelectionUtils', () => {
         marks,
       ) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('Inline Code');
-      expect(info?.markdownSyntax).toBe('`インラインコード`');
+      expect(info?.asciidocSyntax).toBe('+インラインコード+');
     });
 
     it('should handle link mark at cursor position', () => {
@@ -205,9 +205,9 @@ describe('SelectionUtils', () => {
         marks,
       ) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('Link');
-      expect(info?.markdownSyntax).toBe('[リンク](http://example.com)');
+      expect(info?.asciidocSyntax).toBe('link:http://example.com[リンク]');
     });
 
     it('should handle italic mark at cursor position', () => {
@@ -218,9 +218,9 @@ describe('SelectionUtils', () => {
         marks,
       ) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('Italic');
-      expect(info?.markdownSyntax).toBe('*斜体*');
+      expect(info?.asciidocSyntax).toBe('_斜体_');
     });
 
     it('should handle bold mark at cursor position', () => {
@@ -231,9 +231,9 @@ describe('SelectionUtils', () => {
         marks,
       ) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('Bold');
-      expect(info?.markdownSyntax).toBe('**太字**');
+      expect(info?.asciidocSyntax).toBe('*太字*');
     });
 
     it('should handle strong mark (alternative to bold)', () => {
@@ -244,9 +244,9 @@ describe('SelectionUtils', () => {
         marks,
       ) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('Bold');
-      expect(info?.markdownSyntax).toBe('**Text**');
+      expect(info?.asciidocSyntax).toBe('*Text*');
     });
 
     it('should handle em mark (alternative to italic)', () => {
@@ -257,9 +257,9 @@ describe('SelectionUtils', () => {
         marks,
       ) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('Italic');
-      expect(info?.markdownSyntax).toBe('*Text*');
+      expect(info?.asciidocSyntax).toBe('_Text_');
     });
 
     it('should handle codeBlock at cursor position', () => {
@@ -268,10 +268,10 @@ describe('SelectionUtils', () => {
         attrs: { language: 'python' },
       }) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('Code Block');
-      expect(info?.markdownSyntax).toContain('```python');
-      expect(info?.markdownSyntax).toContain('(コードブロック)');
+      expect(info?.asciidocSyntax).toContain('[source,python]\n----');
+      expect(info?.asciidocSyntax).toContain('(コードブロック)');
     });
 
     it('should handle blockquote at cursor position', () => {
@@ -280,9 +280,9 @@ describe('SelectionUtils', () => {
         attrs: {},
       }) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('Blockquote');
-      expect(info?.markdownSyntax).toBe('> (引用)');
+      expect(info?.asciidocSyntax).toBe('____\n(引用)\n____');
     });
 
     it('should handle listItem at cursor position', () => {
@@ -291,9 +291,9 @@ describe('SelectionUtils', () => {
         attrs: {},
       }) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('List Item');
-      expect(info?.markdownSyntax).toBe('- (リスト項目)');
+      expect(info?.asciidocSyntax).toBe('* (リスト項目)');
     });
 
     it('should handle heading with default level (1) when level is not number', () => {
@@ -302,9 +302,9 @@ describe('SelectionUtils', () => {
         attrs: { level: 'invalid' },
       }) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('H1');
-      expect(info?.markdownSyntax).toBe('# Title');
+      expect(info?.asciidocSyntax).toBe('== Title');
     });
 
     it('should handle codeBlock with default language (empty)', () => {
@@ -313,9 +313,9 @@ describe('SelectionUtils', () => {
         attrs: { language: null },
       }) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('Code Block');
-      expect(info?.markdownSyntax).toBe('```\ncode\n```');
+      expect(info?.asciidocSyntax).toBe('[source]\n----\ncode\n----');
     });
 
     it('should handle heading node', () => {
@@ -324,9 +324,9 @@ describe('SelectionUtils', () => {
         attrs: { level: 2 },
       }) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('H2');
-      expect(info?.markdownSyntax).toBe('## Title');
+      expect(info?.asciidocSyntax).toBe('=== Title');
     });
 
     it('should handle empty cursor in heading', () => {
@@ -335,9 +335,9 @@ describe('SelectionUtils', () => {
         attrs: { level: 1 },
       }) as unknown as Editor;
 
-      const info = SelectionUtils.getSelectionMarkdownSyntax(editor);
+      const info = SelectionUtils.getSelectionAsciiDocSyntax(editor);
       expect(info?.marks).toContain('H1');
-      expect(info?.markdownSyntax).toBe('# (ヘッダー1)');
+      expect(info?.asciidocSyntax).toBe('== (ヘッダー1)');
     });
   });
 

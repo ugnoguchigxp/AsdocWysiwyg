@@ -138,6 +138,15 @@ export const X = createIcon(
   'X',
 );
 
+export const Info = createIcon(
+  <>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 16v-4" />
+    <path d="M12 8h.01" />
+  </>,
+  'Info',
+);
+
 export const Bold = createIcon(
   <>
     <path d="M14 12a4 4 0 0 0 0-8H6v8" />

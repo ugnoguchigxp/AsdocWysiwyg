@@ -1,18 +1,18 @@
 /* ========================================
- * Markdown WYSIWYG Editor - Styles
+ * AsciiDoc WYSIWYG Editor - Styles
  * ========================================
  * 
  * This file contains editor-specific styles for ProseMirror and UI components.
  * 
  * For theming, import theme.css which provides shadcn-compatible CSS variables:
- *   @import "markdown-wysiwyg-editor/theme.css";
+ *   @import "asdoc-wysiwyg/theme.css";
  * 
  * Or define your own CSS variables in your host project's CSS.
  * 
  * Required Tailwind v4 setup in your index.css:
  *   @import "tailwindcss";
- *   @source "./node_modules/markdown-wysiwyg-editor/dist/*.js";
- *   @import "markdown-wysiwyg-editor/theme.css";
+ *   @source "./node_modules/asdoc-wysiwyg/dist/*.js";
+ *   @import "asdoc-wysiwyg/theme.css";
  * 
  * ======================================== */
 @theme {
@@ -156,14 +156,14 @@
 
 /* Base Editor Styles */
 .ProseMirror,
-.markdown-wysiwyg-editor {
+.asdoc-wysiwyg {
   background-color: var(--mw-bg-canvas);
   color: var(--mw-text-primary);
   min-height: 100%;
 }
 
 .ProseMirror:focus,
-.markdown-wysiwyg-editor:focus {
+.asdoc-wysiwyg:focus {
   outline: none;
 }
 
@@ -415,7 +415,32 @@
   background: transparent;
   border: none;
   padding: 0;
-  font-family: "Monaco", "Menlo", "Ubuntu Mono", "Courier New", monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  text-rendering: optimizeLegibility;
+}
+
+.ProseMirror .asciidoc-raw-block,
+.ProseMirror .asciidoc-raw-block code {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+.ProseMirror .asciidoc-raw-block {
+  white-space: pre-wrap;
+  background: transparent;
+  color: var(--mw-text-secondary);
+  border: 1px dashed var(--mw-table-border);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.75rem;
+  margin-top: var(--ui-component-padding-y);
+  margin-bottom: var(--ui-component-padding-y);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  font-size: 0.9rem;
+  line-height: 1.45;
 }
 
 .ProseMirror .hljs {
